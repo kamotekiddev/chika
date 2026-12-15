@@ -1,203 +1,112 @@
 "use client";
 
+import Link from "next/link";
 import { FormEvent, useEffect, useState } from "react";
 import { signIn, useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { FaGithub, FaGoogle } from "react-icons/fa";
-import { MdError } from "react-icons/md";
 
 import Input from "@/components/Input";
-import LoadingModal from "./components/LoadingModal";
-import { LOADING_DELAY } from "./libs/constants";
+import AuthShell from "@/components/auth/AuthShell";
+import OAuthButtons from "@/components/auth/OAuthButtons";
+import FormAlert from "@/components/auth/FormAlert";
+import { toFriendlyAuthError } from "@/libs/authErrors";
 
-interface Credentials {
-    email: string;
-    password: string;
+interface FieldErrors {
+  email?: string;
+  password?: string;
 }
 
 export default function SignIn() {
-    const router = useRouter();
-    const { status } = useSession();
+  const router = useRouter();
+  const { status } = useSession();
 
-    const [submitting, setSubmiting] = useState(false);
-    const [error, setError] = useState("");
-    const [creds, setCreds] = useState<Credentials>({
-        email: "",
-        password: "",
-    });
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [formError, setFormError] = useState("");
 
-    useEffect(() => {
-        if (status === "authenticated") router.push("/chats");
-    }, [status, router]);
+  useEffect(() => {
+    if (status === "authenticated") router.push("/chats");
+  }, [status, router]);
 
-    const handleSubmit = (e: FormEvent) => {
-        e.preventDefault();
-        setSubmiting(true);
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setFormError("");
 
-        if (!creds.email || !creds.password) {
-            setTimeout(() => {
-                setSubmiting(false);
-            }, LOADING_DELAY);
-            return setError("Missing Information");
-        }
+    const errors: FieldErrors = {};
+    if (!email.trim()) errors.email = "Enter your email.";
+    if (!password) errors.password = "Enter your password.";
+    setFieldErrors(errors);
+    if (errors.email || errors.password) return;
 
-        signIn("credentials", {
-            ...creds,
-            redirect: false,
-            callbackUrl: "/chats",
-        })
-            .then((response) => {
-                if (!response?.ok && response?.error) setError(response.error);
-                router.replace(response?.url as string);
-            })
-            .catch(() => {
-                setError("Internal Server Error");
-            })
-            .finally(() => {
-                setTimeout(() => {
-                    setSubmiting(false);
-                }, LOADING_DELAY);
-            });
-    };
+    setSubmitting(true);
+    try {
+      const response = await signIn("credentials", {
+        email,
+        password,
+        redirect: false,
+        callbackUrl: "/chats",
+      });
 
-    const handleSignInWithGithub = () => {
-        setSubmiting(true);
-        signIn("github", { redirect: false, callbackUrl: "/chats" })
-            .then((response) => {
-                if (!response?.ok && response?.error) setError(response.error);
-            })
-            .catch(() => {
-                setError("Internal Server Error");
-            })
-            .finally(() => {
-                setTimeout(() => {
-                    setSubmiting(false);
-                }, LOADING_DELAY);
-            });
-    };
+      if (!response?.ok || response?.error) {
+        setFormError(toFriendlyAuthError(response?.error).message);
+        setSubmitting(false);
+        return;
+      }
 
-    const handleSignInWithGoogle = () => {
-        setSubmiting(true);
-        signIn("google", { redirect: false, callbackUrl: "/chats" })
-            .then((response) => {
-                if (!response?.ok && response?.error) setError(response.error);
-            })
-            .catch(() => {
-                setError("Internal Server Error");
-            })
-            .finally(() => {
-                setTimeout(() => {
-                    setSubmiting(false);
-                }, LOADING_DELAY);
-            });
-    };
+      router.replace(response.url || "/chats");
+    } catch {
+      setFormError(toFriendlyAuthError().message);
+      setSubmitting(false);
+    }
+  };
 
-    return (
-        <>
-            {submitting && <LoadingModal />}
-            <div className="flex min-h-screen flex-col justify-center px-6 py-12 lg:px-8">
-                <div className="sm:mx-auto sm:w-full sm:max-w-sm">
-                    <h2 className="mt-10 text-center text-2xl font-bold leading-9 tracking-tight text-gray-900">
-                        Sign In to your account
-                    </h2>
-                </div>
-                <div className="mt-10 sm:mx-auto sm:w-full sm:max-w-sm">
-                    <form
-                        onSubmit={handleSubmit}
-                        className="space-y-6"
-                        noValidate
-                    >
-                        <Input
-                            onChange={(e) =>
-                                setCreds((cred) => ({
-                                    ...cred,
-                                    email: e.target.value,
-                                }))
-                            }
-                            value={creds.email}
-                            type="text"
-                            label="Email Address"
-                            name="email"
-                        />
-                        <div>
-                            <div className="flex items-center justify-between">
-                                <label
-                                    htmlFor="password"
-                                    className="block text-sm font-medium leading-6 text-gray-900"
-                                >
-                                    Password
-                                </label>
-                                <div className="text-sm">
-                                    <a
-                                        href="#"
-                                        className="font-semibold text-indigo-600 hover:text-indigo-500"
-                                    >
-                                        Forgot password?
-                                    </a>
-                                </div>
-                            </div>
-                            <Input
-                                onChange={(e) =>
-                                    setCreds((cred) => ({
-                                        ...cred,
-                                        password: e.target.value,
-                                    }))
-                                }
-                                value={creds.password}
-                                type="password"
-                                name="password"
-                            />
-                        </div>
-
-                        {error && (
-                            <div className="flex items-center gap-2 rounded-lg bg-rose-100 p-2 px-4 text-sm font-normal text-rose-500">
-                                <MdError /> {error}
-                            </div>
-                        )}
-                        <div>
-                            <button
-                                type="submit"
-                                disabled={submitting}
-                                className="flex w-full justify-center rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-default disabled:opacity-50"
-                            >
-                                {submitting ? "Signing In" : "Sign In"}
-                            </button>
-                        </div>
-                    </form>
-                    <div className="my-10">
-                        <div className="mb-5 flex items-center gap-4">
-                            <hr className="flex-1" />
-                            <div className="text-sm">Or Continue With</div>
-                            <hr className="flex-1" />
-                        </div>
-                        <div className="flex gap-4">
-                            <button
-                                onClick={handleSignInWithGithub}
-                                className="flex w-full justify-center rounded-md bg-transparent p-3 text-sm font-semibold leading-6 text-gray-500 ring-1 ring-gray-500 hover:bg-indigo-600 hover:text-white hover:ring-indigo-600"
-                            >
-                                <FaGithub />
-                            </button>
-                            <button
-                                onClick={handleSignInWithGoogle}
-                                className="flex w-full justify-center rounded-md bg-transparent p-3 text-sm font-semibold leading-6 text-gray-500 ring-1 ring-gray-500 hover:bg-indigo-600 hover:text-white hover:ring-indigo-600"
-                            >
-                                <FaGoogle />
-                            </button>
-                        </div>
-                    </div>
-                    <div>
-                        <p className="text-center text-sm text-gray-500">
-                            Not a member?
-                            <a
-                                href="/sign-up"
-                                className="ml-2 font-semibold leading-6 text-indigo-600 hover:text-indigo-500"
-                            >
-                                Create Account
-                            </a>
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </>
-    );
+  return (
+    <AuthShell
+      tagline="Merienda's ready. Ano'ng chika?"
+      subline="Catch up with your people, live."
+    >
+      <h1 className="font-display text-[26px] font-extrabold tracking-[-0.01em]">
+        Sign in
+      </h1>
+      <OAuthButtons disabled={submitting} onError={setFormError} />
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+        <Input
+          label="Email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          error={fieldErrors.email}
+          disabled={submitting}
+        />
+        <Input
+          label="Password"
+          name="password"
+          type="password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          error={fieldErrors.password}
+          disabled={submitting}
+        />
+        {formError && <FormAlert>{formError}</FormAlert>}
+        <button
+          type="submit"
+          disabled={submitting}
+          className="mt-1 h-[52px] rounded-full bg-kamote text-base font-bold text-white transition-colors hover:bg-kamote-dark disabled:cursor-default disabled:opacity-70"
+        >
+          {submitting ? "Signing in…" : "Sign in"}
+        </button>
+      </form>
+      <p className="text-center text-sm text-ink-muted">
+        New here?{" "}
+        <Link href="/sign-up" className="font-bold text-ube hover:text-ube-dark">
+          Create an account
+        </Link>
+      </p>
+    </AuthShell>
+  );
 }
