@@ -10,7 +10,7 @@ Progress on building the approved Merienda design ([screens.md](screens.md)) int
 | 4 | App shell: desktop rail and phone tab bar | Done |
 | 5 | Chats list: search, unread counts, group avatars | Done |
 | 6 | Thread: meal-time dividers, grouped bubbles, seen-by, composer | Done |
-| 7 | People page and empty states | To do |
+| 7 | People page and empty states | Done |
 | 8 | Dialogs (new group, delete) and 404 page | To do |
 | 9 | Browser check on desktop and phone sizes | To do |
 
