@@ -4,6 +4,7 @@ import { twMerge } from "tailwind-merge";
 
 import { FullConversation } from ".";
 import useOtherUsers from "@/hooks/useOtherUsers";
+import useNow from "@/hooks/useNow";
 import Avatar from "@/components/Avatar";
 import UnreadBadge from "@/components/UnreadBadge";
 import { formatListTime } from "@/libs/chatTime";
@@ -24,6 +25,7 @@ const ConversationListItem = ({
   currentUserId,
 }: Props) => {
   const otherUsers = useOtherUsers(conversation.users);
+  const now = useNow();
   const lastMessage = conversation.messages?.[conversation.messages.length - 1];
   const isUnread = unread > 0;
   const title = conversation.name || otherUsers[0]?.name || "Chat";
@@ -67,14 +69,14 @@ const ConversationListItem = ({
           >
             {title}
           </span>
-          {lastMessage?.createdAt && (
+          {now && lastMessage?.createdAt && (
             <span
               className={twMerge(
                 "shrink-0 text-xs text-ink-faint",
                 isUnread && "font-semibold text-ink"
               )}
             >
-              {formatListTime(lastMessage.createdAt)}
+              {formatListTime(lastMessage.createdAt, now)}
             </span>
           )}
         </span>

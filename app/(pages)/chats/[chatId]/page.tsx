@@ -16,16 +16,18 @@ const Chat = async ({ params: { chatId } }: Props) => {
   const conversation = await getConversationById(chatId);
   const messages = await getMessages(chatId);
 
-  if (!conversation || !user) return <EmptyState />;
+  if (!conversation || !user)
+    return (
+      <EmptyState
+        title="Chat not found"
+        message="It may have been deleted. Pick another chat from your list."
+      />
+    );
 
   return (
-    <div className="grid h-full grid-rows-[auto_1fr] overflow-hidden">
+    <div className="grid h-full min-h-0 grid-rows-[auto_minmax(0,1fr)] overflow-hidden bg-lilac-50">
       <ChatHeader conversation={conversation} />
-      <Messages
-        initialMessages={messages}
-        conversationId={chatId}
-        user={user}
-      />
+      <Messages initialMessages={messages} conversation={conversation} user={user} />
     </div>
   );
 };

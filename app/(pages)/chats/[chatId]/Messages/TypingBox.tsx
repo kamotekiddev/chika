@@ -1,33 +1,46 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent } from "react";
+import { FiSend } from "react-icons/fi";
 
 interface Props {
   value: string;
+  placeholder: string;
   onChange: (value: string) => void;
   onSentMessage: (text: string) => void;
 }
 
-const TypingBox = ({ value, onChange, onSentMessage }: Props) => {
-  const handleSend = async (e: FormEvent) => {
+const TypingBox = ({ value, placeholder, onChange, onSentMessage }: Props) => {
+  const canSend = value.trim().length > 0;
+
+  const handleSend = (e: FormEvent) => {
     e.preventDefault();
-    if (onSentMessage) onSentMessage(value);
+    if (canSend) onSentMessage(value.trim());
   };
 
   return (
-    <form onSubmit={handleSend} className="relative mb-4 flex px-4">
-      <input
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        type="text"
-        placeholder="Start Typing"
-        className="w-full rounded-lg border-none bg-indigo-50 p-3 px-4 pr-24 outline-none"
-      />
+    <form
+      onSubmit={handleSend}
+      className="flex gap-2 border-t border-lilac-300 bg-white px-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3 lg:px-6 lg:pb-5"
+    >
+      <label className="flex flex-1">
+        <span className="sr-only">Message</span>
+        <input
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          type="text"
+          autoComplete="off"
+          placeholder={placeholder}
+          className="h-12 min-w-0 flex-1 rounded-full border border-lilac-400 bg-lilac-50 px-[18px] text-[15px] text-ink transition-colors focus:border-2 focus:border-ube focus:bg-white focus:px-[17px] focus:ring-0"
+        />
+      </label>
       <button
         type="submit"
-        className="absolute right-6 top-1/2 -translate-y-1/2 rounded-lg bg-indigo-600 p-1 px-4 text-indigo-50 transition-colors duration-75 ease-linear hover:bg-indigo-700 hover:text-white"
+        aria-label="Send"
+        disabled={!canSend}
+        className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-ube text-white transition-colors hover:bg-ube-light disabled:cursor-default disabled:bg-lilac-300 disabled:text-[#8A7E94]"
       >
-        Send
+        <FiSend aria-hidden="true" className="h-5 w-5" />
       </button>
     </form>
   );
