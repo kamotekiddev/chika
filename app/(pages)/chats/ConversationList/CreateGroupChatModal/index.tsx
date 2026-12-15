@@ -1,12 +1,16 @@
 "use client";
-import axios, { AxiosError } from "axios";
-import { FormEvent, useState } from "react";
+
+import axios from "axios";
+import { FormEvent, useMemo, useState } from "react";
+import { Dialog } from "@headlessui/react";
+import { FiSearch, FiX } from "react-icons/fi";
+import { twMerge } from "tailwind-merge";
 
 import { User } from "@prisma/client";
 import Modal from "@/components/Modal";
 import Input from "@/components/Input";
-import UserSelection from "./UserSelection";
-import _ from "lodash";
+import Avatar from "@/components/Avatar";
+import FormAlert from "@/components/auth/FormAlert";
 
 interface Props {
   isOpen: boolean;
@@ -14,99 +18,220 @@ interface Props {
   users: User[];
 }
 
-interface FieldValues {
-  name: string;
-  members: User[];
-}
+const MIN_MEMBERS = 2;
 
-const CreateGroupChatModal = ({ onClose, users, ...props }: Props) => {
-  const [isLoading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [data, setData] = useState<FieldValues>({ name: "", members: [] });
+const CreateGroupChatModal = ({ isOpen, onClose, users }: Props) => {
+  const [name, setName] = useState("");
+  const [memberIds, setMemberIds] = useState<string[]>([]);
+  const [query, setQuery] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [nameError, setNameError] = useState("");
+  const [membersError, setMembersError] = useState("");
+  const [formError, setFormError] = useState("");
 
-  const handleSelectUser = (user: User) => {
-    if (_.some(data.members, { id: user.id })) return null;
-    setData((prevData) => ({
-      ...prevData,
-      members: [...prevData.members, user],
-    }));
+  const members = users.filter((user) => memberIds.includes(user.id));
+  const visibleUsers = useMemo(() => {
+    const term = query.trim().toLowerCase();
+    return [...users]
+      .sort((a, b) => (a.name ?? "").localeCompare(b.name ?? ""))
+      .filter((user) => !term || user.name?.toLowerCase().includes(term));
+  }, [users, query]);
+
+  const reset = () => {
+    setName("");
+    setMemberIds([]);
+    setQuery("");
+    setNameError("");
+    setMembersError("");
+    setFormError("");
   };
 
-  const handleRemoveSelectedUser = (user: User) => {
-    setData((prevData) => ({
-      ...prevData,
-      members: prevData.members.filter((member) => member.id !== user.id),
-    }));
+  const handleClose = () => {
+    if (submitting) return;
+    reset();
+    onClose();
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const toggle = (id: string) => {
+    setMembersError("");
+    setMemberIds((current) =>
+      current.includes(id)
+        ? current.filter((memberId) => memberId !== id)
+        : [...current, id]
+    );
+  };
+
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    setError("");
-    setLoading(true);
-    axios
-      .post("/api/conversations", {
-        ...data,
-        members: data.members.map((member) => member.id),
+    setFormError("");
+    const missingName = !name.trim();
+    const tooFew = memberIds.length < MIN_MEMBERS;
+    setNameError(missingName ? "Give the group a name." : "");
+    setMembersError(
+      tooFew
+        ? `Add ${MIN_MEMBERS - memberIds.length} more ${
+            MIN_MEMBERS - memberIds.length === 1 ? "person" : "people"
+          }. A group needs at least ${MIN_MEMBERS}.`
+        : ""
+    );
+    if (missingName || tooFew) return;
+
+    setSubmitting(true);
+    try {
+      await axios.post("/api/conversations", {
+        name: name.trim(),
+        members: memberIds,
         isGroup: true,
-      })
-      .then(() => onClose())
-      .catch((err: AxiosError) =>
-        setError(
-          (err?.response?.data as string) ||
-            err?.message ||
-            "Internal Server Error"
-        )
-      )
-      .finally(() => setLoading(false));
+      });
+      setSubmitting(false);
+      reset();
+      onClose();
+    } catch {
+      setSubmitting(false);
+      setFormError("Couldn't create the group. Try again.");
+    }
   };
 
   return (
-    <Modal onClose={onClose} {...props}>
-      <form onSubmit={handleSubmit}>
-        <header>
-          <h1 className="text-lg font-semibold leading-7">Create Group Chat</h1>
-          <p className="text-sm">Create a chat with more then 2 people</p>
-        </header>
-        <div className="mt-4 space-y-4">
-          <Input
-            value={data.name}
-            onChange={(e) =>
-              setData((prevData) => ({
-                ...prevData,
-                name: e.target.value,
-              }))
-            }
-            type="text"
-            name="name"
-            label="Group Name"
-          />
-          <UserSelection
-            users={users}
-            selectedUsers={data.members}
-            onSelect={handleSelectUser}
-            onRemove={handleRemoveSelectedUser}
-          />
+    <Modal isOpen={isOpen} onClose={handleClose}>
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+        <div>
+          <Dialog.Title className="font-display text-[26px] font-extrabold tracking-[-0.02em]">
+            New group chat
+          </Dialog.Title>
+          <Dialog.Description className="mt-1 text-sm text-ink-muted">
+            Name it and add at least {MIN_MEMBERS} people.
+          </Dialog.Description>
         </div>
-        {error && (
-          <div className="mt-4 rounded-lg bg-rose-50 p-2 px-4 text-rose-500">
-            {error}
+
+        <Input
+          label="Group name"
+          name="group-name"
+          value={name}
+          onChange={(e) => {
+            setName(e.target.value);
+            setNameError("");
+          }}
+          error={nameError}
+          disabled={submitting}
+        />
+
+        <fieldset className="flex min-w-0 flex-col gap-2">
+          <legend className="mb-2 text-sm font-semibold">
+            Members{" "}
+            <span className="font-medium text-ink-muted">
+              · {members.length} added
+            </span>
+          </legend>
+
+          {!!members.length && (
+            <ul className="flex flex-wrap gap-2">
+              {members.map((member) => (
+                <li
+                  key={member.id}
+                  className="flex items-center gap-1.5 rounded-full bg-lilac-200 p-1 pl-1 text-sm font-semibold"
+                >
+                  <Avatar
+                    user={member}
+                    size="sm"
+                    showStatus={false}
+                    className="h-[26px] w-[26px]"
+                    textClassName="text-[10px]"
+                  />
+                  {member.name}
+                  <button
+                    type="button"
+                    onClick={() => toggle(member.id)}
+                    aria-label={`Remove ${member.name}`}
+                    className="grid h-[26px] w-[26px] place-items-center rounded-full text-ube hover:bg-lilac-300"
+                  >
+                    <FiX
+                      aria-hidden="true"
+                      className="h-3.5 w-3.5"
+                      strokeWidth={2.6}
+                    />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <label className="flex h-[42px] items-center gap-2 rounded-full border border-lilac-400 bg-white px-3.5 text-ink-faint">
+            <FiSearch aria-hidden="true" className="h-4 w-4 shrink-0" />
+            <span className="sr-only">Add people</span>
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Add people"
+              className="w-full border-0 bg-transparent p-0 text-sm text-ink focus:ring-0"
+            />
+          </label>
+
+          <div className="flex max-h-[220px] flex-col overflow-y-auto">
+            {!users.length && (
+              <p className="px-2.5 py-3 text-sm text-ink-muted">
+                No one else is on Chika yet.
+              </p>
+            )}
+            {!!users.length && !visibleUsers.length && (
+              <p className="px-2.5 py-3 text-sm text-ink-muted">
+                No one matches &ldquo;{query.trim()}&rdquo;.
+              </p>
+            )}
+            {visibleUsers.map((user) => {
+              const checked = memberIds.includes(user.id);
+              return (
+                <label
+                  key={user.id}
+                  className={twMerge(
+                    "flex cursor-pointer items-center gap-3 rounded-[14px] px-2.5 py-2 text-[15px] font-medium transition-colors hover:bg-lilac-100",
+                    checked && "bg-lilac-200 font-semibold hover:bg-lilac-200"
+                  )}
+                >
+                  <Avatar
+                    user={user}
+                    size="sm"
+                    showStatus={false}
+                    className="h-[34px] w-[34px]"
+                  />
+                  <span className="min-w-0 flex-1 truncate">{user.name}</span>
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={() => toggle(user.id)}
+                    className="h-5 w-5 rounded-md border-lilac-400 text-ube focus:ring-ube"
+                  />
+                </label>
+              );
+            })}
           </div>
-        )}
-        <footer className="mt-4 flex justify-between gap-4">
+
+          {membersError && (
+            <p className="text-[13px] font-medium text-danger">
+              {membersError}
+            </p>
+          )}
+        </fieldset>
+
+        {formError && <FormAlert>{formError}</FormAlert>}
+
+        <div className="flex justify-end gap-2.5">
           <button
-            onClick={onClose}
-            className="flex justify-center rounded-md bg-indigo-50 px-3 py-1.5 text-sm font-semibold leading-6 text-indigo-600 shadow-sm hover:bg-indigo-400 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+            type="button"
+            onClick={handleClose}
+            className="h-12 rounded-full px-5 text-[15px] font-bold text-ube transition-colors hover:bg-lilac-200"
           >
             Cancel
           </button>
           <button
-            disabled={isLoading}
             type="submit"
-            className="flex justify-center rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:bg-indigo-400"
+            disabled={submitting}
+            className="h-12 rounded-full bg-kamote px-[22px] text-[15px] font-bold text-white transition-colors hover:bg-kamote-dark disabled:cursor-default disabled:opacity-70"
           >
-            Create
+            {submitting ? "Creating…" : "Create group"}
           </button>
-        </footer>
+        </div>
       </form>
     </Modal>
   );

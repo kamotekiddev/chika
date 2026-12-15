@@ -1,28 +1,33 @@
-import React from "react";
+import Link from "next/link";
+import { KamoteMark } from "./components/Logo";
 
 const NotFound = () => {
   return (
-    <main className="grid min-h-screen place-items-center bg-white px-6 py-24 sm:py-32 lg:px-8">
-      <div className="text-center">
-        <p className="text-base font-semibold text-indigo-600">404</p>
-        <h1 className="mt-4 text-3xl font-bold tracking-tight text-gray-900 sm:text-5xl">
-          Page not found
-        </h1>
-        <p className="mt-6 text-base leading-7 text-gray-600">
-          Sorry, we couldn’t find the page you’re looking for.
-        </p>
-        <div className="mt-10 flex items-center justify-center gap-x-6">
-          <a
-            href="/"
-            className="rounded-md bg-indigo-600 px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-          >
-            Go back home
-          </a>
-          <a href="/support" className="text-sm font-semibold text-gray-900">
-            Contact support <span aria-hidden="true">&rarr;</span>
-          </a>
-        </div>
-      </div>
+    <main className="flex min-h-[100dvh] flex-col items-center justify-center gap-4 bg-lilac-50 px-8 py-16 text-center">
+      <span
+        aria-hidden="true"
+        className="relative grid h-[140px] w-[140px] place-items-center rounded-full bg-lilac-200"
+      >
+        <KamoteMark className="h-[88px] w-[50px] rotate-[-20deg]" />
+        <span className="absolute right-1.5 top-3 grid h-10 w-12 place-items-center rounded-2xl rounded-bl-[5px] bg-ube font-display text-lg font-extrabold text-white">
+          ?
+        </span>
+      </span>
+      <p className="font-display text-sm font-bold uppercase tracking-[0.12em] text-kamote-dark">
+        404
+      </p>
+      <h1 className="font-display text-[34px] font-extrabold tracking-[-0.02em] text-ube">
+        Naligaw ka yata
+      </h1>
+      <p className="max-w-[360px] text-[17px] leading-normal text-ink-muted">
+        Looks like you got lost. This page doesn&apos;t exist, or it moved.
+      </p>
+      <Link
+        href="/chats"
+        className="mt-2 grid h-12 place-items-center rounded-full bg-kamote px-6 text-[15px] font-bold text-white transition-colors hover:bg-kamote-dark"
+      >
+        Back to your chats
+      </Link>
     </main>
   );
 };

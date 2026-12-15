@@ -97,6 +97,8 @@ const ChatHeader = ({ conversation }: Props) => {
       <DeleteConversationModal
         isOpen={showDeleteModal}
         conversationId={conversation.id}
+        chatName={title}
+        memberCount={conversation.users.length}
         onClose={() => setShowDeleteModal(false)}
       />
     </>
