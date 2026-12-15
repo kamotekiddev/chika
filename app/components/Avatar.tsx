@@ -48,14 +48,13 @@ const Avatar = ({
           width={s.px}
           height={s.px}
           alt=""
-          className={twMerge("rounded-full object-cover", s.box)}
+          className="h-full w-full rounded-full object-cover"
         />
       ) : (
         <span
           aria-hidden="true"
           className={twMerge(
-            "grid place-items-center rounded-full font-bold",
-            s.box,
+            "grid h-full w-full place-items-center rounded-full font-bold",
             s.text
           )}
           style={{ background: tone.bg, color: tone.fg }}

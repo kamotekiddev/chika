@@ -8,7 +8,7 @@ Progress on building the approved Merienda design ([screens.md](screens.md)) int
 | 2 | Theme foundation: fonts, colours, browser surfaces, rename to Chika | Done |
 | 3 | Sign-in and sign-up screens, friendlier errors | Done |
 | 4 | App shell: desktop rail and phone tab bar | Done |
-| 5 | Chats list: search, unread counts, group avatars | To do |
+| 5 | Chats list: search, unread counts, group avatars | Done |
 | 6 | Thread: meal-time dividers, grouped bubbles, seen-by, composer | To do |
 | 7 | People page and empty states | To do |
 | 8 | Dialogs (new group, delete) and 404 page | To do |
