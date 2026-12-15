@@ -12,8 +12,11 @@ Progress on building the approved Merienda design ([screens.md](screens.md)) int
 | 6 | Thread: meal-time dividers, grouped bubbles, seen-by, composer | Done |
 | 7 | People page and empty states | Done |
 | 8 | Dialogs (new group, delete) and 404 page | Done |
-| 9 | Browser check on desktop and phone sizes | To do |
+| 9 | Browser check on desktop and phone sizes | Done |
 
 ## Notes
 
 - The repo is still named `kamote-chat`; rename it to `chika` when the redesign lands.
+- Signed-in screens were checked with made-up data on a temporary local page (not committed), because checking them for real needs test accounts in the Development database. Sign-in, sign-up and the 404 page were checked directly.
+- Still to check once signed in: live updates through Pusher (unread counts rising and clearing, seen-by avatars appearing), creating a group, and deleting a chat.
+- `npm run build` passes. Its only warnings ("can't resolve 'encoding'", from the Pusher library) were there before the redesign.
