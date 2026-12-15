@@ -1,39 +1,65 @@
 import { User } from "@prisma/client";
-import Image from "next/image";
-
-import userNoProfile from "@/assets/userNoProfile.png";
+import { twMerge } from "tailwind-merge";
+import Avatar from "@/components/Avatar";
 
 interface Props {
   users: User[];
+  size?: "sm" | "md" | "lg";
+  /** Colour of the surface behind, used for the ring between the two avatars. */
+  ringClassName?: string;
 }
-const AvatarGroup = ({ users }: Props) => {
-  const slicedUsers = users.slice(0, 3);
 
-  const positionMap: { [key: number]: string } = {
-    0: "top-0 left-[12px]",
-    1: "bottom-0",
-    2: "bottom-0 right-0",
-  };
+const BOX = { sm: "h-10 w-10", md: "h-11 w-11", lg: "h-12 w-12" };
+const ITEM = {
+  sm: "h-[26px] w-[26px]",
+  md: "h-7 w-7",
+  lg: "h-[30px] w-[30px]",
+};
+
+/** Two member avatars, stacked on the diagonal, for a group chat. */
+const AvatarGroup = ({
+  users,
+  size = "lg",
+  ringClassName = "ring-lilac-50",
+}: Props) => {
+  const [first, second] = users;
 
   return (
-    <div className="relative h-11 w-11">
-      {slicedUsers.map((user, index) => (
-        <div
-          key={user.id}
-          className={`
-            absolute
-            inline-block 
-            h-[21px] 
-            w-[21px]
-            overflow-hidden
-            rounded-full
-            ${positionMap[index]}
-          `}
+    <span
+      aria-hidden="true"
+      className={twMerge("relative shrink-0", BOX[size])}
+    >
+      <span
+        className={twMerge(
+          "absolute left-0 top-0 rounded-full ring-2",
+          ringClassName
+        )}
+      >
+        <Avatar
+          user={first}
+          size="sm"
+          showStatus={false}
+          className={ITEM[size]}
+          textClassName="text-[10px]"
+        />
+      </span>
+      {second && (
+        <span
+          className={twMerge(
+            "absolute bottom-0 right-0 rounded-full ring-2",
+            ringClassName
+          )}
         >
-          <Image fill src={user?.image || userNoProfile} alt="Avatar" />
-        </div>
-      ))}
-    </div>
+          <Avatar
+            user={second}
+            size="sm"
+            showStatus={false}
+            className={ITEM[size]}
+            textClassName="text-[10px]"
+          />
+        </span>
+      )}
+    </span>
   );
 };
 

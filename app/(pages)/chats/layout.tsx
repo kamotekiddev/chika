@@ -12,7 +12,7 @@ const ChatLayout = async ({ children }: Props) => {
   const users = await getUsers();
 
   return (
-    <div className="h-screen">
+    <div className="h-[100dvh]">
       {/* @ts-expect-error Server Component */}
       <Sidebar>
         <ConversationList initialConversations={conversations} users={users} />

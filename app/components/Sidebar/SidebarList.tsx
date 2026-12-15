@@ -1,20 +1,23 @@
 "use client";
 
 import useRoutes from "@/hooks/useRoutes";
+import useUnreadCount from "@/hooks/useUnreadCount";
 import SidebarItem from "./SidebarItem";
 
 const SidebarList = () => {
   const routes = useRoutes();
+  const unread = useUnreadCount((state) => state.total);
 
   return (
-    <div className="space-y-2">
-      {routes.map((route, i) => (
+    <div className="flex flex-col gap-1">
+      {routes.map((route) => (
         <SidebarItem
-          key={i}
+          key={route.href}
           label={route.label}
           href={route.href}
           icon={route.icon}
-          isActive={route?.isActive}
+          isActive={route.isActive}
+          unread={route.showUnread ? unread : 0}
         />
       ))}
     </div>

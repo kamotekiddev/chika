@@ -1,36 +1,29 @@
 import Link from "next/link";
 import { IconType } from "react-icons";
 import { twMerge } from "tailwind-merge";
+import UnreadBadge from "../UnreadBadge";
 
 interface Props {
   href: string;
   icon: IconType;
   label: string;
   isActive?: boolean;
-  onClick?: () => void;
+  unread?: number;
 }
 
-const SidebarItem = ({ href, isActive, icon: Icon, label, onClick }: Props) => {
-  const handleClick = () => onClick && onClick();
-
+const SidebarItem = ({ href, isActive, icon: Icon, label, unread = 0 }: Props) => {
   return (
     <Link
       href={href}
-      onClick={handleClick}
+      aria-current={isActive ? "page" : undefined}
       className={twMerge(
-        "group flex w-full gap-4 rounded-lg p-2 transition-all duration-75 ease-linear hover:bg-white",
-        isActive && "bg-white"
+        "flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium text-lilac-soft transition-colors hover:bg-white/10 hover:text-white",
+        isActive && "bg-ube-light font-semibold text-white hover:bg-ube-light"
       )}
     >
-      {Icon && (
-        <Icon
-          className={twMerge(
-            "h-7 w-7 text-indigo-500 group-hover:text-indigo-600",
-            isActive && "text-indigo-600"
-          )}
-        />
-      )}
-      {label}
+      <Icon aria-hidden="true" className="h-[22px] w-[22px] shrink-0" />
+      <span className="flex-1">{label}</span>
+      <UnreadBadge count={unread} className="text-xs" />
     </Link>
   );
 };

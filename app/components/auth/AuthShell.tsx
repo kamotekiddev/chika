@@ -1,0 +1,37 @@
+import { ReactNode } from "react";
+import Logo from "@/components/Logo";
+
+interface Props {
+  /** The orange line under the wordmark. */
+  tagline: string;
+  /** A plain-English line under the tagline. */
+  subline?: string;
+  children: ReactNode;
+}
+
+/**
+ * Ube panel with the wordmark, and a sheet for the form. On phones the
+ * sheet slides up under the panel; on wide screens they sit side by side.
+ */
+const AuthShell = ({ tagline, subline, children }: Props) => {
+  return (
+    <div className="flex min-h-[100dvh] flex-col bg-ube lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      <div className="flex flex-col gap-3 px-7 pb-10 pt-14 lg:justify-center lg:px-16">
+        <Logo className="text-[68px] lg:text-[96px]" />
+        <p className="mt-2 font-display text-[22px] font-bold text-kamote-peach lg:text-[28px]">
+          {tagline}
+        </p>
+        {subline && (
+          <p className="max-w-sm text-base leading-relaxed text-lilac-soft lg:text-lg">
+            {subline}
+          </p>
+        )}
+      </div>
+      <main className="flex flex-1 flex-col rounded-t-[32px] bg-lilac-50 px-6 py-7 lg:items-center lg:justify-center lg:rounded-none lg:px-12">
+        <div className="flex w-full max-w-sm flex-col gap-4">{children}</div>
+      </main>
+    </div>
+  );
+};
+
+export default AuthShell;

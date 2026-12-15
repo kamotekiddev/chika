@@ -1,44 +1,79 @@
-import { useState } from "react";
-import Modal from "@/components/Modal";
+"use client";
+
 import axios from "axios";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Dialog } from "@headlessui/react";
+
+import Modal from "@/components/Modal";
+import FormAlert from "@/components/auth/FormAlert";
 
 interface Props {
   conversationId: string;
+  chatName: string;
+  memberCount: number;
   isOpen: boolean;
   onClose: () => void;
 }
 
-const DeleteConversationModal = ({ conversationId, ...props }: Props) => {
+const DeleteConversationModal = ({
+  conversationId,
+  chatName,
+  memberCount,
+  isOpen,
+  onClose,
+}: Props) => {
+  const router = useRouter();
   const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleDeleteConversation = async () => {
+  const handleClose = () => {
+    if (deleting) return;
+    setError("");
+    onClose();
+  };
+
+  const handleDelete = async () => {
     setDeleting(true);
-    const response = await axios.delete(`/api/conversations/${conversationId}`);
-    if (response.status < 400) props.onClose();
+    setError("");
+    try {
+      await axios.delete(`/api/conversations/${conversationId}`);
+      onClose();
+      router.replace("/chats");
+      router.refresh();
+    } catch {
+      setError("Couldn't delete this chat. Try again.");
+    } finally {
+      setDeleting(false);
+    }
   };
 
   return (
-    <Modal {...props}>
-      <div className="space-y-4">
-        <header>
-          <h1 className="mb-sm text-lg font-medium">Delete Conversation</h1>
-          <p className="text-sm">
-            Are you sure you want to delete this conversation?
-          </p>
-        </header>
-        <div className="flex justify-between gap-2">
+    <Modal isOpen={isOpen} onClose={handleClose} size="small">
+      <div className="flex flex-col gap-2.5">
+        <Dialog.Title className="font-display text-2xl font-extrabold tracking-[-0.01em]">
+          Delete {chatName}?
+        </Dialog.Title>
+        <Dialog.Description className="text-[15px] leading-[1.45] text-ink-muted">
+          The chat and all its messages are removed for all {memberCount}{" "}
+          members. This can&apos;t be undone.
+        </Dialog.Description>
+        {error && <FormAlert>{error}</FormAlert>}
+        <div className="mt-2.5 flex flex-wrap justify-end gap-2.5">
           <button
-            onClick={props.onClose}
-            className="flex justify-center rounded-md bg-indigo-50 px-3 py-1.5 text-sm font-semibold leading-6 text-indigo-600 shadow-sm hover:bg-indigo-400 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+            type="button"
+            onClick={handleClose}
+            className="h-12 rounded-full px-5 text-[15px] font-bold text-ube transition-colors hover:bg-lilac-200"
           >
-            Cancel
+            Keep chat
           </button>
           <button
+            type="button"
+            onClick={handleDelete}
             disabled={deleting}
-            onClick={handleDeleteConversation}
-            className="flex justify-center rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:bg-indigo-400"
+            className="h-12 rounded-full bg-danger px-[22px] text-[15px] font-bold text-white transition-colors hover:bg-[#961F18] disabled:cursor-default disabled:opacity-70"
           >
-            Yes, I am Sure
+            {deleting ? "Deleting…" : "Delete for everyone"}
           </button>
         </div>
       </div>

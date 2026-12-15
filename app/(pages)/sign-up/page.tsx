@@ -1,138 +1,128 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import axios, { AxiosError } from "axios";
-import { MdError } from "react-icons/md";
 
-import { LOADING_DELAY } from "@/libs/constants";
 import Input from "@/components/Input";
-import LoadingModal from "@/components/LoadingModal";
+import AuthShell from "@/components/auth/AuthShell";
+import OAuthButtons from "@/components/auth/OAuthButtons";
+import FormAlert from "@/components/auth/FormAlert";
+import { toFriendlyAuthError } from "@/libs/authErrors";
+
+interface FieldErrors {
+  name?: string;
+  email?: string;
+  password?: string;
+}
 
 export default function SignUp() {
-    const router = useRouter();
-    const [email, setEmail] = useState("");
-    const [name, setName] = useState("");
-    const [password, setPassword] = useState("");
-    const [submitting, setSubmitting] = useState(false);
-    const [isError, setIsError] = useState(false);
-    const [error, setError] = useState<AxiosError | undefined>();
+  const router = useRouter();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [emailTaken, setEmailTaken] = useState(false);
+  const [formError, setFormError] = useState("");
 
-    const clearForm = () => {
-        setEmail("");
-        setName("");
-        setPassword("");
-    };
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setFormError("");
+    setEmailTaken(false);
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setSubmitting(true);
+    const errors: FieldErrors = {};
+    if (!name.trim()) errors.name = "Enter your name.";
+    if (!email.trim()) errors.email = "Enter your email.";
+    if (!password) errors.password = "Choose a password.";
+    setFieldErrors(errors);
+    if (errors.name || errors.email || errors.password) return;
 
-        try {
-            await axios.post("/api/register", {
-                email,
-                name,
-                password,
-            });
+    setSubmitting(true);
+    try {
+      await axios.post("/api/register", { email, name, password });
+      router.replace("/");
+    } catch (error) {
+      const raw =
+        error instanceof AxiosError ? (error.response?.data as string) : undefined;
+      const friendly = toFriendlyAuthError(raw);
+      if (friendly.field === "email") {
+        setEmailTaken(!!friendly.suggestSignIn);
+        setFieldErrors({ email: friendly.message });
+      } else {
+        setFormError(friendly.message);
+      }
+      setSubmitting(false);
+    }
+  };
 
-            setIsError(false);
-            clearForm();
-            router.replace("/");
-        } catch (error) {
-            setIsError(true);
-            if (error instanceof AxiosError) setError(error);
-        } finally {
-            setTimeout(() => {
-                setSubmitting(false);
-            }, LOADING_DELAY);
-        }
-    };
-
-    return (
-        <>
-            {submitting && <LoadingModal />}
-            <div className="flex min-h-screen flex-col justify-center px-6 py-12 lg:px-8">
-                <div className="sm:mx-auto sm:w-full sm:max-w-sm">
-                    <h2 className="mt-10 text-center text-2xl font-bold leading-9 tracking-tight text-gray-900">
-                        Sign Up for Account
-                    </h2>
-                </div>
-                <div className="mt-10 sm:mx-auto sm:w-full sm:max-w-sm">
-                    <form
-                        onSubmit={handleSubmit}
-                        className="space-y-6"
-                        noValidate
-                    >
-                        <Input
-                            label="Email Address"
-                            type="email"
-                            name="email"
-                            required
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            disabled={submitting}
-                        />
-                        <Input
-                            label="Name"
-                            type="text"
-                            name="name"
-                            required
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                            disabled={submitting}
-                        />
-                        <div>
-                            <div className="flex items-center justify-between">
-                                <label
-                                    htmlFor="password"
-                                    className="block text-sm font-medium leading-6 text-gray-900"
-                                >
-                                    Password
-                                </label>
-                                <div className="text-sm">
-                                    <a
-                                        href="#"
-                                        className="font-semibold text-indigo-600 hover:text-indigo-500"
-                                    >
-                                        Forgot password?
-                                    </a>
-                                </div>
-                            </div>
-                            <Input
-                                type="password"
-                                name="password"
-                                required
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                                disabled={submitting}
-                            />
-                        </div>
-                        {isError && (
-                            <div className="flex items-center gap-2 rounded-lg bg-rose-100 p-2 px-4 text-sm font-normal text-rose-500">
-                                <MdError /> {error?.response?.data as string}
-                            </div>
-                        )}
-                        <div>
-                            <button
-                                type="submit"
-                                disabled={submitting}
-                                className="flex w-full justify-center rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-default disabled:opacity-50"
-                            >
-                                {submitting ? "Signing Up..." : "Sign Up"}
-                            </button>
-                        </div>
-                    </form>
-                    <p className="mt-10 text-center text-sm text-gray-500">
-                        Already a member?
-                        <a
-                            href="/"
-                            className="ml-2 font-semibold leading-6 text-indigo-600 hover:text-indigo-500"
-                        >
-                            Sign In
-                        </a>
-                    </p>
-                </div>
-            </div>
-        </>
-    );
+  return (
+    <AuthShell
+      tagline="Join the merienda table."
+      subline="Make an account to start catching up with your people."
+    >
+      <h1 className="font-display text-[26px] font-extrabold tracking-[-0.01em]">
+        Create your account
+      </h1>
+      <OAuthButtons disabled={submitting} onError={setFormError} />
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+        <Input
+          label="Name"
+          name="name"
+          autoComplete="name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          error={fieldErrors.name}
+          disabled={submitting}
+        />
+        <Input
+          label="Email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          error={
+            fieldErrors.email &&
+            (emailTaken ? (
+              <>
+                {fieldErrors.email}{" "}
+                <Link href="/" className="font-bold underline underline-offset-2">
+                  Sign in instead
+                </Link>
+              </>
+            ) : (
+              fieldErrors.email
+            ))
+          }
+          disabled={submitting}
+        />
+        <Input
+          label="Password"
+          name="password"
+          type="password"
+          autoComplete="new-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          error={fieldErrors.password}
+          disabled={submitting}
+        />
+        {formError && <FormAlert>{formError}</FormAlert>}
+        <button
+          type="submit"
+          disabled={submitting}
+          className="mt-1 h-[52px] rounded-full bg-kamote text-base font-bold text-white transition-colors hover:bg-kamote-dark disabled:cursor-default disabled:opacity-70"
+        >
+          {submitting ? "Creating account…" : "Create account"}
+        </button>
+      </form>
+      <p className="text-center text-sm text-ink-muted">
+        Already have one?{" "}
+        <Link href="/" className="font-bold text-ube hover:text-ube-dark">
+          Sign in
+        </Link>
+      </p>
+    </AuthShell>
+  );
 }

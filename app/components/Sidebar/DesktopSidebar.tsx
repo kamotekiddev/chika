@@ -1,6 +1,8 @@
+import Link from "next/link";
 import { User } from "@prisma/client";
 import SidebarList from "./SidebarList";
 import UserButton from "../UserButton";
+import Logo from "../Logo";
 
 interface Props {
   user: User | null;
@@ -8,9 +10,17 @@ interface Props {
 
 const DesktopSidebar = ({ user }: Props) => {
   return (
-    <nav className="hidden w-full grid-rows-[1fr_auto] content-start gap-4 bg-indigo-50/40 p-4 lg:grid">
+    <nav
+      aria-label="Main"
+      className="hidden flex-col gap-7 bg-ube px-4 py-6 lg:flex"
+    >
+      <Link href="/chats" className="self-start rounded-lg px-2" aria-label="Chika home">
+        <Logo />
+      </Link>
       <SidebarList />
-      <UserButton user={user} />
+      <div className="mt-auto">
+        <UserButton user={user} />
+      </div>
     </nav>
   );
 };

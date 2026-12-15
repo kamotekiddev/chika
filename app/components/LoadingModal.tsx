@@ -9,31 +9,20 @@ const LoadingModal = () => {
       <Dialog as="div" className="relative z-50" onClose={() => {}}>
         <Transition.Child
           as={Fragment}
-          enter="ease-out duration-300"
+          enter="ease-out duration-200"
           enterFrom="opacity-0"
           enterTo="opacity-100"
-          leave="ease-in duration-200 "
+          leave="ease-in duration-150"
           leaveFrom="opacity-100"
           leaveTo="opacity-0"
         >
-          <div className="fixed inset-0 bg-gray-100 bg-opacity-50 transition-opacity" />
+          <div className="fixed inset-0 bg-lilac-50/70 backdrop-blur-[2px]" />
         </Transition.Child>
-        <div className="fixed inset-0 z-10 overflow-y-auto">
-          <div className="flex min-h-full items-center justify-center p-4 text-center ">
-            <Transition.Child
-              as={Fragment}
-              enter="ease-out duration-300"
-              enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-              enterTo="opacity-100 translate-y-0 sm:scale-100"
-              leave="ease-in duration-200"
-              leaveFrom="opacity-100 translate-y-0 sm:scale-100"
-              leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
-            >
-              <Dialog.Panel>
-                <ClipLoader size={40} color="#0284c7" />
-              </Dialog.Panel>
-            </Transition.Child>
-          </div>
+        <div className="fixed inset-0 z-10 grid place-items-center p-4">
+          <Dialog.Panel className="grid place-items-center rounded-full bg-white p-4 shadow-row">
+            <Dialog.Title className="sr-only">Loading</Dialog.Title>
+            <ClipLoader size={32} color="#4A1F73" />
+          </Dialog.Panel>
         </div>
       </Dialog>
     </Transition.Root>

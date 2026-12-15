@@ -1,3 +1,47 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-lilac-50 text-ink antialiased;
+    caret-color: theme("colors.ube.DEFAULT");
+  }
+
+  ::selection {
+    background: theme("colors.kamote.light");
+    color: theme("colors.ink.DEFAULT");
+  }
+
+  :focus-visible {
+    outline: 2px solid theme("colors.ube.DEFAULT");
+    outline-offset: 2px;
+  }
+
+  input::placeholder {
+    color: theme("colors.ink.faint");
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: theme("colors.lilac.300") transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: theme("colors.lilac.300");
+    border-radius: 99px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}

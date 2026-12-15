@@ -1,28 +1,45 @@
-import React, { InputHTMLAttributes } from "react";
+import { InputHTMLAttributes, ReactNode } from "react";
+import { FiAlertCircle } from "react-icons/fi";
+import { twMerge } from "tailwind-merge";
 
 interface Props extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
+  /** Shown under the field in the danger colour; also marks the field invalid. */
+  error?: ReactNode;
 }
 
-const Input = ({ label, name, ...props }: Props) => {
+const Input = ({ label, name, id, error, className, ...props }: Props) => {
+  const inputId = id || name;
+  const errorId = error ? `${inputId}-error` : undefined;
+
   return (
-    <div>
+    <div className="flex flex-col gap-1.5">
       {label && (
-        <label
-          htmlFor={name}
-          className="block text-sm font-medium leading-6 text-gray-900"
-        >
+        <label htmlFor={inputId} className="text-sm font-semibold text-ink">
           {label}
         </label>
       )}
-      <div className="mt-2">
-        <input
-          id={name}
-          name={name}
-          className="block w-full rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
-          {...props}
-        />
-      </div>
+      <input
+        id={inputId}
+        name={name}
+        aria-invalid={!!error || undefined}
+        aria-describedby={errorId}
+        className={twMerge(
+          "h-12 w-full rounded-full border border-lilac-400 bg-white px-[18px] text-[15px] text-ink transition-colors focus:border-2 focus:border-ube focus:px-[17px] focus:ring-0 disabled:opacity-60",
+          error && "border-2 border-danger px-[17px] focus:border-danger",
+          className
+        )}
+        {...props}
+      />
+      {error && (
+        <p
+          id={errorId}
+          className="flex items-start gap-1.5 text-[13px] font-medium text-danger"
+        >
+          <FiAlertCircle aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          <span>{error}</span>
+        </p>
+      )}
     </div>
   );
 };

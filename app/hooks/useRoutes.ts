@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { FaComment, FaUsers } from "react-icons/fa";
+import { FiMessageCircle, FiUsers } from "react-icons/fi";
 import { useParams, usePathname } from "next/navigation";
 
 const useRoutes = () => {
@@ -12,15 +12,17 @@ const useRoutes = () => {
     () => [
       {
         label: "Messages",
-        icon: FaComment,
+        icon: FiMessageCircle,
         href: "/chats",
         isActive: pathname === "/chats" || !!params?.chatId,
+        showUnread: true,
       },
       {
         label: "People",
-        icon: FaUsers,
+        icon: FiUsers,
         href: "/people",
         isActive: pathname === "/people",
+        showUnread: false,
       },
     ],
     [pathname, params]
