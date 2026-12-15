@@ -54,7 +54,13 @@ const MobileFooter = ({ user }: Props) => {
       ))}
       <Menu as="div" className="relative flex flex-1">
         <Menu.Button className={twMerge(TAB, "w-full")}>
-          <Avatar user={user} size="xs" showStatus={false} />
+          <Avatar
+            user={user}
+            size="xs"
+            showStatus={false}
+            className="h-6 w-6"
+            textClassName="text-[9px]"
+          />
           You
         </Menu.Button>
         <Transition
