@@ -7,6 +7,7 @@ import { Conversation, Message, User } from "@prisma/client";
 
 import { pusherClient } from "@/libs/pusher";
 import { getMealDivider, getMealKey } from "@/libs/mealtime";
+import { mergeMessage } from "@/libs/unread";
 import { getFirstName } from "@/libs/avatar";
 import useNow from "@/hooks/useNow";
 import { KamoteMark } from "@/components/Logo";
@@ -115,11 +116,7 @@ const Messages = ({ initialMessages, conversation, user }: Props) => {
       setMessages((current) =>
         current.map((currentMessage) =>
           currentMessage.id === newMessage.id
-            ? {
-                ...currentMessage,
-                ...newMessage,
-                sender: newMessage.sender ?? currentMessage.sender,
-              }
+            ? mergeMessage(currentMessage, newMessage)
             : currentMessage
         )
       );
@@ -163,8 +160,11 @@ const Messages = ({ initialMessages, conversation, user }: Props) => {
       });
       if (!response.ok) throw new Error(String(response.status));
       const data = await response.json();
+      // If Pusher already delivered the saved message, drop the pending copy.
       setMessages((current) =>
-        current.map((message) => (message.id === id ? data : message))
+        current.some((message) => message.id === data.id)
+          ? current.filter((message) => message.id !== id)
+          : current.map((message) => (message.id === id ? data : message))
       );
     } catch {
       // Take the message back out and return the text to the composer.
@@ -175,8 +175,8 @@ const Messages = ({ initialMessages, conversation, user }: Props) => {
   };
 
   const blocks = useMemo(
-    () => (now ? toBlocks(messages, user.id) : []),
-    [messages, user.id, now]
+    () => (ready ? toBlocks(messages, user.id) : []),
+    [messages, user.id, ready]
   );
 
   // "Seen by" goes under your own last message, when it is the newest one.
