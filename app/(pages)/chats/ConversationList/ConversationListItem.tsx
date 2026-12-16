@@ -82,7 +82,7 @@ const ConversationListItem = ({
         </span>
         <span className="flex items-center gap-2">
           {preview === null ? (
-            <span className="truncate text-sm italic text-ink-faint lg:text-[13px]">
+            <span className="flex-1 truncate pr-0.5 text-sm italic text-ink-faint lg:text-[13px]">
               New chat, say hi
             </span>
           ) : (
