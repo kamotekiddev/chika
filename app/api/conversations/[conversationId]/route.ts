@@ -1,6 +1,6 @@
 import getCurrentUser from "@/libs/getCurrentUser";
 import client from "@/libs/prismadb";
-import { pusherServer } from "@/libs/pusher";
+import { triggerAll } from "@/libs/publicUser";
 import { NextResponse } from "next/server";
 
 interface DeleteParams {
@@ -38,15 +38,16 @@ export async function DELETE(request: Request, { params }: DeleteParams) {
       },
     });
 
-    existingConversation.users.forEach((user) => {
-      if (user.email) {
-        pusherServer.trigger(
-          user.email,
+    // Only the id is needed to drop the chat from each list.
+    await triggerAll(
+      existingConversation.users
+        .filter((user) => user.email)
+        .map((user) => [
+          user.email!,
           "conversation:remove",
-          existingConversation
-        );
-      }
-    });
+          { id: existingConversation.id },
+        ])
+    );
 
     return NextResponse.json(deletedConversation);
   } catch (error) {

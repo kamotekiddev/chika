@@ -11,12 +11,14 @@ interface Props {
 
 /**
  * Ube panel with the wordmark, and a sheet for the form. On phones the
- * sheet slides up under the panel; on wide screens they sit side by side.
+ * sheet slides up under the panel, and both keep to one centred column
+ * so the form never strands at the left on tablets; on wide screens the
+ * panel and sheet sit side by side.
  */
 const AuthShell = ({ tagline, subline, children }: Props) => {
   return (
     <div className="flex min-h-[100dvh] flex-col bg-ube lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-      <div className="flex flex-col gap-3 px-7 pb-10 pt-14 lg:justify-center lg:px-16">
+      <div className="mx-auto flex w-full max-w-[440px] flex-col gap-3 px-7 pb-10 pt-14 lg:mx-0 lg:max-w-none lg:justify-center lg:px-16">
         <Logo className="text-[68px] lg:text-[96px]" />
         <p className="mt-2 font-display text-[22px] font-bold text-kamote-peach lg:text-[28px]">
           {tagline}
@@ -27,7 +29,7 @@ const AuthShell = ({ tagline, subline, children }: Props) => {
           </p>
         )}
       </div>
-      <main className="flex flex-1 flex-col rounded-t-[32px] bg-lilac-50 px-6 py-7 lg:items-center lg:justify-center lg:rounded-none lg:px-12">
+      <main className="flex flex-1 flex-col items-center rounded-t-[32px] bg-lilac-50 px-6 py-7 lg:justify-center lg:rounded-none lg:px-12">
         <div className="flex w-full max-w-sm flex-col gap-4">{children}</div>
       </main>
     </div>

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import getCurrentUser from "@/libs/getCurrentUser";
 import client from "@/libs/prismadb";
-import { pusherServer } from "@/libs/pusher";
+import { publicUserSelect, triggerAll } from "@/libs/publicUser";
 
 interface Params {
   params: { conversationId?: string };
@@ -18,36 +18,55 @@ export async function POST(request: Request, { params }: Params) {
 
     const conversation = await client.conversation.findUnique({
       where: { id: conversationId },
-      include: { messages: { include: { seenByUsers: true } }, users: true },
+      include: {
+        // Only the newest message is marked seen.
+        messages: {
+          orderBy: { createdAt: "desc" },
+          take: 1,
+          include: { seenByUsers: { select: publicUserSelect } },
+        },
+        users: { select: publicUserSelect },
+      },
     });
 
     if (!conversation) return new NextResponse("Invalid ID", { status: 400 });
-    const lastMessage = conversation.messages[conversation.messages.length - 1];
+    const lastMessage = conversation.messages[0];
 
     if (!lastMessage) return NextResponse.json(conversation);
 
     const updatedMessage = await client.message.update({
       where: { id: lastMessage.id },
       data: {
-        seenByIds: [...lastMessage.seenByIds, currentUser.id],
+        seenByIds: Array.from(
+          new Set([...lastMessage.seenByIds, currentUser.id])
+        ),
         seenByUsers: { connect: { id: currentUser.id } },
       },
-      include: { sender: true, seenByUsers: true },
+      include: {
+        sender: { select: publicUserSelect },
+        seenByUsers: { select: publicUserSelect },
+      },
     });
 
-    await pusherServer.trigger(currentUser.email, "conversation:update", {
-      id: conversationId,
-      messages: [updatedMessage],
-    });
+    const alreadySeen = lastMessage.seenByIds.includes(currentUser.id);
+    await triggerAll([
+      [
+        currentUser.email,
+        "conversation:update",
+        { id: conversationId, messages: [updatedMessage] },
+      ],
+      ...(alreadySeen
+        ? []
+        : [
+            [conversationId!, "message:update", updatedMessage] as [
+              string,
+              string,
+              unknown
+            ],
+          ]),
+    ]);
 
-    if (lastMessage.seenByIds.includes(currentUser.id))
-      return NextResponse.json(conversation);
-
-    await pusherServer.trigger(
-      conversationId!,
-      "message:update",
-      updatedMessage
-    );
+    if (alreadySeen) return NextResponse.json(conversation);
 
     return NextResponse.json(updatedMessage);
   } catch (error) {

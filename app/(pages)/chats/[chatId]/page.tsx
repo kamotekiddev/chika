@@ -13,9 +13,11 @@ interface Props {
 }
 
 const Chat = async ({ params: { chatId } }: Props) => {
-  const user = await getCurrentUser();
-  const conversation = await getConversationById(chatId);
-  const messages = await getMessages(chatId);
+  const [user, conversation, messages] = await Promise.all([
+    getCurrentUser(),
+    getConversationById(chatId),
+    getMessages(chatId),
+  ]);
 
   if (!conversation || !user)
     return (

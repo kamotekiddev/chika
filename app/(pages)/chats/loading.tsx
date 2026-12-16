@@ -1,7 +1,7 @@
-import LoadingModal from "@/components/LoadingModal";
+import PaneLoading from "@/components/PaneLoading";
 
 const Loading = () => {
-  return <LoadingModal />;
+  return <PaneLoading />;
 };
 
 export default Loading;

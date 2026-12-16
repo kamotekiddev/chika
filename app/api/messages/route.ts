@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import getCurrentUser from "@/libs/getCurrentUser";
 import client from "@/libs/prismadb";
-import { pusherServer } from "@/libs/pusher";
+import { publicUserSelect, triggerAll } from "@/libs/publicUser";
 
 export async function POST(request: Request) {
   try {
@@ -23,7 +23,10 @@ export async function POST(request: Request) {
         seenByUsers: { connect: { id: currentUser.id } },
         seenByIds: [currentUser.id],
       },
-      include: { seenByUsers: true, sender: true },
+      include: {
+        seenByUsers: { select: publicUserSelect },
+        sender: { select: publicUserSelect },
+      },
     });
 
     const updatedConversation = await client.conversation.update({
@@ -32,20 +35,22 @@ export async function POST(request: Request) {
         lastMessageAt: new Date(),
         messages: { connect: { id: newMessage.id } },
       },
-      include: { users: true, messages: { include: { seenByUsers: true } } },
+      include: { users: true },
     });
 
-    await pusherServer.trigger(conversationId, "messages:new", newMessage);
-
-    const lastMessage =
-      updatedConversation.messages[updatedConversation.messages.length - 1];
-
-    updatedConversation.users.map((user) => {
-      pusherServer.trigger(user.email!, "conversation:update", {
-        id: conversationId,
-        messages: [lastMessage],
-      });
-    });
+    await triggerAll([
+      [conversationId, "messages:new", newMessage],
+      ...updatedConversation.users
+        .filter((user) => user.email)
+        .map(
+          (user) =>
+            [
+              user.email!,
+              "conversation:update",
+              { id: conversationId, messages: [newMessage] },
+            ] as [string, string, unknown]
+        ),
+    ]);
 
     return NextResponse.json(newMessage);
   } catch (error) {

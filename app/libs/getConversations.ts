@@ -12,7 +12,13 @@ const getConversations = async () => {
       where: { userIds: { has: currentUser?.id } },
       include: {
         users: true,
-        messages: { include: { sender: true, seenByUsers: true } },
+        // Oldest first: the list reads the newest from the end, and the
+        // unread count walks back from it. Without an order Postgres may
+        // return them in any order.
+        messages: {
+          orderBy: { createdAt: "asc" },
+          include: { sender: true, seenByUsers: true },
+        },
       },
     });
 

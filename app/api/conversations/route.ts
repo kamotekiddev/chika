@@ -1,7 +1,18 @@
 import { NextResponse } from "next/server";
 import client from "@/libs/prismadb";
 import getCurrentUser from "@/libs/getCurrentUser";
-import { pusherServer } from "@/libs/pusher";
+import { publicUserSelect, triggerAll } from "@/libs/publicUser";
+
+interface NewConversation {
+  users: { email: string | null }[];
+}
+
+const notifyNewConversation = (conversation: NewConversation) =>
+  triggerAll(
+    conversation.users
+      .filter((user) => user.email)
+      .map((user) => [user.email!, "conversation:new", conversation])
+  );
 
 export async function POST(request: Request) {
   try {
@@ -31,20 +42,22 @@ export async function POST(request: Request) {
             ],
           },
         },
-        include: { users: true },
+        include: { users: { select: publicUserSelect } },
       });
 
-      newConversation.users.forEach((user) => {
-        if (user.email)
-          pusherServer.trigger(user.email, "conversation:new", newConversation);
-      });
+      await notifyNewConversation(newConversation);
 
       return NextResponse.json(newConversation);
     }
 
     const existingConversations = await client.conversation.findMany({
       where: {
-        OR: [{ userIds: { equals: [currentuser?.id, userId] } }],
+        // A 1-to-1 chat stores its two ids in the order it was started in,
+        // so look for both orders. A group always has 3 or more members.
+        OR: [
+          { userIds: { equals: [currentuser?.id, userId] } },
+          { userIds: { equals: [userId, currentuser?.id] } },
+        ],
       },
     });
 
@@ -57,14 +70,11 @@ export async function POST(request: Request) {
         users: { connect: [{ id: currentuser?.id }, { id: userId }] },
       },
       include: {
-        users: true,
+        users: { select: publicUserSelect },
       },
     });
 
-    newConversation.users.forEach((user) => {
-      if (user.email)
-        pusherServer.trigger(user.email, "conversation:new", newConversation);
-    });
+    await notifyNewConversation(newConversation);
 
     return NextResponse.json(newConversation);
   } catch (error) {
