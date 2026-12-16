@@ -12,6 +12,7 @@ import Avatar from "../Avatar";
 import useRoutes from "@/hooks/useRoutes";
 import useConversation from "@/hooks/useConversation";
 import useUnreadCount from "@/hooks/useUnreadCount";
+import { formatUnread } from "@/libs/unread";
 
 interface Props {
   user: User | null;
@@ -24,6 +25,7 @@ const MobileFooter = ({ user }: Props) => {
   const routes = useRoutes();
   const { isOpen } = useConversation();
   const unread = useUnreadCount((state) => state.total);
+  const more = useUnreadCount((state) => state.more);
 
   // An open chat takes the whole phone screen, composer at the bottom.
   if (isOpen) return null;
@@ -38,13 +40,16 @@ const MobileFooter = ({ user }: Props) => {
           href={route.href}
           key={route.href}
           aria-current={route.isActive ? "page" : undefined}
-          className={twMerge(TAB, route.isActive && "bg-lilac-200 font-bold text-ube")}
+          className={twMerge(
+            TAB,
+            route.isActive && "bg-lilac-200 font-bold text-ube"
+          )}
         >
           <span className="relative grid">
             <route.icon aria-hidden="true" className="h-6 w-6" />
             {route.showUnread && unread > 0 && (
               <span className="absolute -right-3 -top-1 rounded-full bg-kamote-light px-[5px] text-[10px] font-bold text-ink">
-                {unread > 99 ? "99+" : unread}
+                {formatUnread(unread, more)}
                 <span className="sr-only"> unread</span>
               </span>
             )}

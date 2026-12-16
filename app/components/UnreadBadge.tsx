@@ -1,12 +1,15 @@
 import { twMerge } from "tailwind-merge";
+import { formatUnread } from "@/libs/unread";
 
 interface Props {
   count: number;
+  /** There are more unread than `count`: shows "30+". */
+  more?: boolean;
   className?: string;
 }
 
 /** Orange count pill. Renders nothing at zero; caps at 99+. */
-const UnreadBadge = ({ count, className }: Props) => {
+const UnreadBadge = ({ count, more = false, className }: Props) => {
   if (count <= 0) return null;
   return (
     <span
@@ -15,7 +18,7 @@ const UnreadBadge = ({ count, className }: Props) => {
         className
       )}
     >
-      {count > 99 ? "99+" : count}
+      {formatUnread(count, more)}
       <span className="sr-only"> unread</span>
     </span>
   );

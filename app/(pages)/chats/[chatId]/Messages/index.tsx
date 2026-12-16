@@ -1,6 +1,5 @@
 "use client";
 
-import _ from "lodash";
 import axios from "axios";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Conversation, Message, User } from "@prisma/client";
@@ -106,7 +105,8 @@ const Messages = ({ initialMessages, conversation, user }: Props) => {
       axios.post(`/api/conversations/${conversationId}/seen`).catch(() => {});
       setTimeout(() => {
         setMessages((current) => {
-          if (_.find(current, { id: incomingMessage.id })) return current;
+          if (current.some((message) => message.id === incomingMessage.id))
+            return current;
           return [...current, incomingMessage];
         });
       }, 2000);

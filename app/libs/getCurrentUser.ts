@@ -1,7 +1,12 @@
+/// <reference types="react/next" />
+import { cache } from "react";
 import getSession from "./getSession";
 import prisma from "./prismadb";
 
-const getCurrentUser = async () => {
+// cache(): the sidebar, the chat list, the open chat and its messages all
+// ask for the current user; within one server request they now share a
+// single database lookup instead of making one each.
+const getCurrentUser = cache(async () => {
   try {
     const session = await getSession();
     if (!session?.user?.email) return null;
@@ -14,6 +19,6 @@ const getCurrentUser = async () => {
     return currentUser;
   } catch (error) {}
   return null;
-};
+});
 
 export default getCurrentUser;

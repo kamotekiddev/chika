@@ -1,13 +1,12 @@
 "use client";
 
-import _ from "lodash";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { Conversation, Message, User } from "@prisma/client";
 
 import { pusherClient } from "@/libs/pusher";
-import { countUnread, mergeMessages } from "@/libs/unread";
+import { capUnread, countUnread, mergeMessages } from "@/libs/unread";
 import useConversation from "./useConversation";
 import useUnreadCount from "./useUnreadCount";
 
@@ -50,7 +49,8 @@ const useLiveConversations = (
 
     const newConversationHandler = (conversation: FullConversation) => {
       setConversations((current) => {
-        if (_.find(current, { id: conversation.id })) return current;
+        if (current.some((convo) => convo.id === conversation.id))
+          return current;
         return [conversation, ...current];
       });
     };
@@ -96,14 +96,18 @@ const useLiveConversations = (
       ? 0
       : countUnread(conversation.messages, currentUserId);
 
-  const total = conversations.reduce(
-    (sum, conversation) => sum + unreadFor(conversation),
-    0
-  );
+  // Each chat counts up to the cap; past it the badge reads "N+".
+  let total = 0;
+  let more = false;
+  for (const conversation of conversations) {
+    const capped = capUnread(unreadFor(conversation));
+    total += capped.count;
+    more = more || capped.more;
+  }
 
   useEffect(() => {
-    setUnreadTotal(total);
-  }, [total, setUnreadTotal]);
+    setUnreadTotal(total, more);
+  }, [total, more, setUnreadTotal]);
 
   return { conversations, currentUserId, chatId, email };
 };

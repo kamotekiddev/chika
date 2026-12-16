@@ -8,8 +8,11 @@ interface Props {
   children: React.ReactNode;
 }
 const ChatLayout = async ({ children }: Props) => {
-  const conversations = await getConversations();
-  const users = await getUsers();
+  // Independent loads: run them together rather than one after the other.
+  const [conversations, users] = await Promise.all([
+    getConversations(),
+    getUsers(),
+  ]);
 
   return (
     <div className="h-[100dvh]">
