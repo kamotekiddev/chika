@@ -10,7 +10,7 @@ export default async function handler(
 ) {
   const session = await getServerSession(req, res, authOptions);
 
-  if (!session?.user?.email) return res.status(401);
+  if (!session?.user?.email) return res.status(401).end();
 
   const socketId = req.body.socket_id;
   const channel = req.body.channel_name;
@@ -19,5 +19,5 @@ export default async function handler(
   };
 
   const authResponse = pusherServer.authorizeChannel(socketId, channel, data);
-  return res.send(authResponse);
+  res.send(authResponse);
 }

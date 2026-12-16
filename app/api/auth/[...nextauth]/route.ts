@@ -45,8 +45,8 @@ export const authOptions: AuthOptions = {
       },
     }),
   ],
-  // debug: process.env.NODE_ENV === "development",
-  debug: true,
+  // Debug output includes the providers' client secrets: never in production.
+  debug: process.env.NODE_ENV === "development",
   session: { strategy: "jwt" },
   secret: process.env.NEXTAUTH_SECRET,
 };
