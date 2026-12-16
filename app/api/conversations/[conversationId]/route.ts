@@ -38,15 +38,17 @@ export async function DELETE(request: Request, { params }: DeleteParams) {
       },
     });
 
-    existingConversation.users.forEach((user) => {
-      if (user.email) {
-        pusherServer.trigger(
-          user.email,
-          "conversation:remove",
-          existingConversation
-        );
-      }
-    });
+    await Promise.all(
+      existingConversation.users
+        .filter((user) => user.email)
+        .map((user) =>
+          pusherServer.trigger(
+            user.email!,
+            "conversation:remove",
+            existingConversation
+          )
+        )
+    );
 
     return NextResponse.json(deletedConversation);
   } catch (error) {

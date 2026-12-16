@@ -3,6 +3,20 @@ import client from "@/libs/prismadb";
 import getCurrentUser from "@/libs/getCurrentUser";
 import { pusherServer } from "@/libs/pusher";
 
+interface NewConversation {
+  users: { email: string | null }[];
+}
+
+// Awaited: on Vercel the function can be frozen once the response is sent.
+const notifyNewConversation = (conversation: NewConversation) =>
+  Promise.all(
+    conversation.users
+      .filter((user) => user.email)
+      .map((user) =>
+        pusherServer.trigger(user.email!, "conversation:new", conversation)
+      )
+  );
+
 export async function POST(request: Request) {
   try {
     const body = await request.json();
@@ -34,17 +48,19 @@ export async function POST(request: Request) {
         include: { users: true },
       });
 
-      newConversation.users.forEach((user) => {
-        if (user.email)
-          pusherServer.trigger(user.email, "conversation:new", newConversation);
-      });
+      await notifyNewConversation(newConversation);
 
       return NextResponse.json(newConversation);
     }
 
     const existingConversations = await client.conversation.findMany({
       where: {
-        OR: [{ userIds: { equals: [currentuser?.id, userId] } }],
+        // A 1-to-1 chat stores its two ids in the order it was started in,
+        // so look for both orders. A group always has 3 or more members.
+        OR: [
+          { userIds: { equals: [currentuser?.id, userId] } },
+          { userIds: { equals: [userId, currentuser?.id] } },
+        ],
       },
     });
 
@@ -61,10 +77,7 @@ export async function POST(request: Request) {
       },
     });
 
-    newConversation.users.forEach((user) => {
-      if (user.email)
-        pusherServer.trigger(user.email, "conversation:new", newConversation);
-    });
+    await notifyNewConversation(newConversation);
 
     return NextResponse.json(newConversation);
   } catch (error) {

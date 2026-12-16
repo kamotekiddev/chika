@@ -18,18 +18,28 @@ export async function POST(request: Request, { params }: Params) {
 
     const conversation = await client.conversation.findUnique({
       where: { id: conversationId },
-      include: { messages: { include: { seenByUsers: true } }, users: true },
+      include: {
+        // Only the newest message is marked seen.
+        messages: {
+          orderBy: { createdAt: "desc" },
+          take: 1,
+          include: { seenByUsers: true },
+        },
+        users: true,
+      },
     });
 
     if (!conversation) return new NextResponse("Invalid ID", { status: 400 });
-    const lastMessage = conversation.messages[conversation.messages.length - 1];
+    const lastMessage = conversation.messages[0];
 
     if (!lastMessage) return NextResponse.json(conversation);
 
     const updatedMessage = await client.message.update({
       where: { id: lastMessage.id },
       data: {
-        seenByIds: [...lastMessage.seenByIds, currentUser.id],
+        seenByIds: Array.from(
+          new Set([...lastMessage.seenByIds, currentUser.id])
+        ),
         seenByUsers: { connect: { id: currentUser.id } },
       },
       include: { sender: true, seenByUsers: true },

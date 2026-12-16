@@ -32,20 +32,22 @@ export async function POST(request: Request) {
         lastMessageAt: new Date(),
         messages: { connect: { id: newMessage.id } },
       },
-      include: { users: true, messages: { include: { seenByUsers: true } } },
+      include: { users: true },
     });
 
-    await pusherServer.trigger(conversationId, "messages:new", newMessage);
-
-    const lastMessage =
-      updatedConversation.messages[updatedConversation.messages.length - 1];
-
-    updatedConversation.users.map((user) => {
-      pusherServer.trigger(user.email!, "conversation:update", {
-        id: conversationId,
-        messages: [lastMessage],
-      });
-    });
+    // Await every trigger: on Vercel the function can be frozen as soon as
+    // the response is sent, dropping events that are still in flight.
+    await Promise.all([
+      pusherServer.trigger(conversationId, "messages:new", newMessage),
+      ...updatedConversation.users
+        .filter((user) => user.email)
+        .map((user) =>
+          pusherServer.trigger(user.email!, "conversation:update", {
+            id: conversationId,
+            messages: [newMessage],
+          })
+        ),
+    ]);
 
     return NextResponse.json(newMessage);
   } catch (error) {
