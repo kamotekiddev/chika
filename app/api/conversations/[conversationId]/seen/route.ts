@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import getCurrentUser from "@/libs/getCurrentUser";
 import client from "@/libs/prismadb";
-import { pusherServer } from "@/libs/pusher";
+import { publicUserSelect, triggerAll } from "@/libs/publicUser";
 
 interface Params {
   params: { conversationId?: string };
@@ -23,9 +23,9 @@ export async function POST(request: Request, { params }: Params) {
         messages: {
           orderBy: { createdAt: "desc" },
           take: 1,
-          include: { seenByUsers: true },
+          include: { seenByUsers: { select: publicUserSelect } },
         },
-        users: true,
+        users: { select: publicUserSelect },
       },
     });
 
@@ -42,22 +42,31 @@ export async function POST(request: Request, { params }: Params) {
         ),
         seenByUsers: { connect: { id: currentUser.id } },
       },
-      include: { sender: true, seenByUsers: true },
+      include: {
+        sender: { select: publicUserSelect },
+        seenByUsers: { select: publicUserSelect },
+      },
     });
 
-    await pusherServer.trigger(currentUser.email, "conversation:update", {
-      id: conversationId,
-      messages: [updatedMessage],
-    });
+    const alreadySeen = lastMessage.seenByIds.includes(currentUser.id);
+    await triggerAll([
+      [
+        currentUser.email,
+        "conversation:update",
+        { id: conversationId, messages: [updatedMessage] },
+      ],
+      ...(alreadySeen
+        ? []
+        : [
+            [conversationId!, "message:update", updatedMessage] as [
+              string,
+              string,
+              unknown
+            ],
+          ]),
+    ]);
 
-    if (lastMessage.seenByIds.includes(currentUser.id))
-      return NextResponse.json(conversation);
-
-    await pusherServer.trigger(
-      conversationId!,
-      "message:update",
-      updatedMessage
-    );
+    if (alreadySeen) return NextResponse.json(conversation);
 
     return NextResponse.json(updatedMessage);
   } catch (error) {

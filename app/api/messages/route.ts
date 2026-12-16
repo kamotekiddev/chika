@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import getCurrentUser from "@/libs/getCurrentUser";
 import client from "@/libs/prismadb";
-import { pusherServer } from "@/libs/pusher";
+import { publicUserSelect, triggerAll } from "@/libs/publicUser";
 
 export async function POST(request: Request) {
   try {
@@ -23,7 +23,10 @@ export async function POST(request: Request) {
         seenByUsers: { connect: { id: currentUser.id } },
         seenByIds: [currentUser.id],
       },
-      include: { seenByUsers: true, sender: true },
+      include: {
+        seenByUsers: { select: publicUserSelect },
+        sender: { select: publicUserSelect },
+      },
     });
 
     const updatedConversation = await client.conversation.update({
@@ -35,17 +38,17 @@ export async function POST(request: Request) {
       include: { users: true },
     });
 
-    // Await every trigger: on Vercel the function can be frozen as soon as
-    // the response is sent, dropping events that are still in flight.
-    await Promise.all([
-      pusherServer.trigger(conversationId, "messages:new", newMessage),
+    await triggerAll([
+      [conversationId, "messages:new", newMessage],
       ...updatedConversation.users
         .filter((user) => user.email)
-        .map((user) =>
-          pusherServer.trigger(user.email!, "conversation:update", {
-            id: conversationId,
-            messages: [newMessage],
-          })
+        .map(
+          (user) =>
+            [
+              user.email!,
+              "conversation:update",
+              { id: conversationId, messages: [newMessage] },
+            ] as [string, string, unknown]
         ),
     ]);
 

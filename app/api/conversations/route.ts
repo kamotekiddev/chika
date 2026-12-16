@@ -1,20 +1,17 @@
 import { NextResponse } from "next/server";
 import client from "@/libs/prismadb";
 import getCurrentUser from "@/libs/getCurrentUser";
-import { pusherServer } from "@/libs/pusher";
+import { publicUserSelect, triggerAll } from "@/libs/publicUser";
 
 interface NewConversation {
   users: { email: string | null }[];
 }
 
-// Awaited: on Vercel the function can be frozen once the response is sent.
 const notifyNewConversation = (conversation: NewConversation) =>
-  Promise.all(
+  triggerAll(
     conversation.users
       .filter((user) => user.email)
-      .map((user) =>
-        pusherServer.trigger(user.email!, "conversation:new", conversation)
-      )
+      .map((user) => [user.email!, "conversation:new", conversation])
   );
 
 export async function POST(request: Request) {
@@ -45,7 +42,7 @@ export async function POST(request: Request) {
             ],
           },
         },
-        include: { users: true },
+        include: { users: { select: publicUserSelect } },
       });
 
       await notifyNewConversation(newConversation);
@@ -73,7 +70,7 @@ export async function POST(request: Request) {
         users: { connect: [{ id: currentuser?.id }, { id: userId }] },
       },
       include: {
-        users: true,
+        users: { select: publicUserSelect },
       },
     });
 
