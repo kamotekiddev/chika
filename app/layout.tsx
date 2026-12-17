@@ -2,6 +2,7 @@ import "./globals.css";
 import { Gabarito, Onest } from "next/font/google";
 import AuthProvider from "@/context/AuthProvider";
 import ActiveStatus from "./components/ActiveStatus";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/libs/site";
 
 const onest = Onest({
   subsets: ["latin"],
@@ -17,9 +18,27 @@ const gabarito = Gabarito({
 });
 
 export const metadata = {
-  title: "Chika",
-  description: "Ano'ng chika? Catch up with your people, live.",
+  metadataBase: new URL(SITE_URL),
+  title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
   themeColor: "#4A1F73",
+  // Every address that serves this page names the same one as its home,
+  // so ?callbackUrl= and the old vercel.app domain don't split it.
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
+    url: "/",
+    locale: "en_PH",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_NAME,
+    description: SITE_DESCRIPTION,
+  },
 };
 
 interface Props {
