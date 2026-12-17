@@ -16,7 +16,7 @@ Progress on building the approved Merienda design ([screens.md](screens.md)) int
 
 ## Notes
 
-- The GitHub repo was renamed to `kamotekiddev/chika` on 2026-12-15. The local folder, the `name` in package.json and the Vercel project are still called `kamote-chat`.
+- The GitHub repo was renamed to `kamotekiddev/chika` on 2026-12-15. The Vercel project was renamed to `chika` on 2026-12-17 and `chika.kamote.dev` was added to it (DNS and sign-in redirect addresses still to do). The `name` in package.json follows on `chore/rename-package-chika`. The local folder is still `kamote-chat`.
 - Signed-in screens were checked with made-up data on a temporary local page (not committed), because checking them for real needs test accounts in the Development database. Sign-in, sign-up and the 404 page were checked directly.
 - That page had no signed-in session, so the unread badges were checked in two halves: the counting logic with a script (7 cases, all pass), and the badges, the "You:" prefix and the nav rail by rendering the rows with known counts.
 - Still to check once signed in: the full chats list fed by a real session (counts, "You:" and the header leaving you out of the avatars), live updates through Pusher (unread counts rising and clearing, seen-by avatars appearing), creating a group, and deleting a chat.
