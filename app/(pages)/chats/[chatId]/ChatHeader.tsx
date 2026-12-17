@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { Fragment, useMemo, useState } from "react";
 import { FiChevronLeft, FiMoreHorizontal, FiTrash2 } from "react-icons/fi";
-import { Conversation, User } from "@prisma/client";
+import { Conversation } from "@prisma/client";
+import type { PublicUser } from "@/libs/publicUser";
 import { Menu, Transition } from "@headlessui/react";
 
 import useActiveUserList from "@/hooks/useActiveUserList";
@@ -13,7 +14,7 @@ import AvatarGroup from "../AvatarGroup";
 import DeleteConversationModal from "./DeleteConversationModal";
 
 interface Props {
-  conversation: Conversation & { users: User[] };
+  conversation: Conversation & { users: PublicUser[] };
 }
 
 const ChatHeader = ({ conversation }: Props) => {
@@ -23,7 +24,9 @@ const ChatHeader = ({ conversation }: Props) => {
 
   const title = conversation.name || otherUsers[0]?.name || "Chat";
   const onlineCount = useMemo(
-    () => otherUsers.filter((user) => user.email && members.includes(user.email)).length,
+    () =>
+      otherUsers.filter((user) => user.email && members.includes(user.email))
+        .length,
     [otherUsers, members]
   );
 
@@ -35,10 +38,18 @@ const ChatHeader = ({ conversation }: Props) => {
           aria-label="Back to chats"
           className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-ube transition-colors hover:bg-lilac-100 lg:hidden"
         >
-          <FiChevronLeft aria-hidden="true" className="h-6 w-6" strokeWidth={2.4} />
+          <FiChevronLeft
+            aria-hidden="true"
+            className="h-6 w-6"
+            strokeWidth={2.4}
+          />
         </Link>
         {conversation.isGroup ? (
-          <AvatarGroup users={otherUsers} size="sm" ringClassName="ring-white" />
+          <AvatarGroup
+            users={otherUsers}
+            size="sm"
+            ringClassName="ring-white"
+          />
         ) : (
           <Avatar user={otherUsers[0]} size="md" ringClassName="ring-white" />
         )}
@@ -49,7 +60,10 @@ const ChatHeader = ({ conversation }: Props) => {
           {conversation.isGroup ? (
             <p className="flex items-center gap-1.5 text-xs text-ink-muted">
               {onlineCount > 0 && (
-                <span aria-hidden="true" className="h-[7px] w-[7px] rounded-full bg-pandan" />
+                <span
+                  aria-hidden="true"
+                  className="h-[7px] w-[7px] rounded-full bg-pandan"
+                />
               )}
               {conversation.users.length} members
               {onlineCount > 0 && ` · ${onlineCount} online`}
@@ -65,7 +79,11 @@ const ChatHeader = ({ conversation }: Props) => {
             aria-label="Conversation options"
             className="grid h-11 w-11 place-items-center rounded-full bg-lilac-100 text-ube transition-colors hover:bg-lilac-200"
           >
-            <FiMoreHorizontal aria-hidden="true" className="h-5 w-5" strokeWidth={2.6} />
+            <FiMoreHorizontal
+              aria-hidden="true"
+              className="h-5 w-5"
+              strokeWidth={2.6}
+            />
           </Menu.Button>
           <Transition
             as={Fragment}

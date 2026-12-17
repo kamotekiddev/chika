@@ -2,6 +2,7 @@ import bcrypt from "bcrypt";
 import { NextResponse } from "next/server";
 
 import client from "@/libs/prismadb";
+import { publicUserSelect } from "@/libs/publicUser";
 
 export async function POST(request: Request) {
   try {
@@ -20,6 +21,7 @@ export async function POST(request: Request) {
     const hashedPassword = await bcrypt.hash(password, 12);
     const user = await client.user.create({
       data: { email, name, hashedPassword },
+      select: publicUserSelect,
     });
 
     return NextResponse.json(user);

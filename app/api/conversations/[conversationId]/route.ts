@@ -1,6 +1,6 @@
 import getCurrentUser from "@/libs/getCurrentUser";
 import client from "@/libs/prismadb";
-import { triggerAll } from "@/libs/publicUser";
+import { triggerAll, userChannel } from "@/libs/pusher";
 import { NextResponse } from "next/server";
 
 interface DeleteParams {
@@ -16,13 +16,10 @@ export async function DELETE(request: Request, { params }: DeleteParams) {
       return NextResponse.json(null);
     }
 
-    const existingConversation = await client.conversation.findUnique({
-      where: {
-        id: conversationId,
-      },
-      include: {
-        users: true,
-      },
+    // Only a member can delete a chat, and only members hear about it.
+    const existingConversation = await client.conversation.findFirst({
+      where: { id: conversationId, userIds: { has: currentUser.id } },
+      select: { id: true, userIds: true },
     });
 
     if (!existingConversation) {
@@ -40,13 +37,14 @@ export async function DELETE(request: Request, { params }: DeleteParams) {
 
     // Only the id is needed to drop the chat from each list.
     await triggerAll(
-      existingConversation.users
-        .filter((user) => user.email)
-        .map((user) => [
-          user.email!,
-          "conversation:remove",
-          { id: existingConversation.id },
-        ])
+      existingConversation.userIds.map(
+        (userId) =>
+          [
+            userChannel(userId),
+            "conversation:remove",
+            { id: existingConversation.id },
+          ] as [string, string, unknown]
+      )
     );
 
     return NextResponse.json(deletedConversation);

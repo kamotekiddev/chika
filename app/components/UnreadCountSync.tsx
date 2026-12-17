@@ -6,14 +6,15 @@ import useLiveConversations, {
 
 interface Props {
   initialConversations?: FullConversation[];
+  currentUserId: string | null;
 }
 
 /**
  * Keeps the Messages unread badge live on pages without the chats list,
  * such as People. Renders nothing.
  */
-const UnreadCountSync = ({ initialConversations }: Props) => {
-  useLiveConversations(initialConversations);
+const UnreadCountSync = ({ initialConversations, currentUserId }: Props) => {
+  useLiveConversations(initialConversations, currentUserId);
   return null;
 };
 

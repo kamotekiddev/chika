@@ -7,7 +7,7 @@ import { Menu, Transition } from "@headlessui/react";
 import { signOut } from "next-auth/react";
 import { FiLogOut } from "react-icons/fi";
 
-import { User } from "@prisma/client";
+import type { PublicUser } from "@/libs/publicUser";
 import Avatar from "../Avatar";
 import useRoutes from "@/hooks/useRoutes";
 import useConversation from "@/hooks/useConversation";
@@ -15,7 +15,7 @@ import useUnreadCount from "@/hooks/useUnreadCount";
 import { formatUnread } from "@/libs/unread";
 
 interface Props {
-  user: User | null;
+  user: PublicUser | null;
 }
 
 const TAB =

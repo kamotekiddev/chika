@@ -1,5 +1,6 @@
 import getCurrentUser from "./getCurrentUser";
 import client from "./prismadb";
+import { publicUserSelect } from "./publicUser";
 import { LIST_MESSAGE_LIMIT } from "./unread";
 
 const getConversations = async () => {
@@ -12,7 +13,7 @@ const getConversations = async () => {
       orderBy: { lastMessageAt: "desc" },
       where: { userIds: { has: currentUser?.id } },
       include: {
-        users: true,
+        users: { select: publicUserSelect },
         // The list only needs each chat's newest messages: the preview, the
         // time and the unread count, which stops at UNREAD_CAP. Fetched
         // newest first so the limit keeps the right end, then put back in
@@ -20,7 +21,10 @@ const getConversations = async () => {
         messages: {
           orderBy: { createdAt: "desc" },
           take: LIST_MESSAGE_LIMIT,
-          include: { sender: true, seenByUsers: true },
+          include: {
+            sender: { select: publicUserSelect },
+            seenByUsers: { select: publicUserSelect },
+          },
         },
       },
     });

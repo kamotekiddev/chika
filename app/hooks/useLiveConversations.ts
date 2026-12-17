@@ -1,22 +1,23 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { Conversation, Message, User } from "@prisma/client";
+import { Conversation, Message } from "@prisma/client";
+import type { PublicUser } from "@/libs/publicUser";
 
-import { pusherClient } from "@/libs/pusher";
+import { pusherClient, userChannel } from "@/libs/pusher";
 import { capUnread, countUnread, mergeMessages } from "@/libs/unread";
 import useConversation from "./useConversation";
 import useUnreadCount from "./useUnreadCount";
 
 export interface FullMessageType extends Message {
-  sender: User;
-  seenByUsers: User[];
+  sender: PublicUser;
+  seenByUsers: PublicUser[];
 }
 
 export interface FullConversation extends Conversation {
-  users: User[];
+  users: PublicUser[];
   messages: FullMessageType[];
 }
 
@@ -26,7 +27,8 @@ export interface FullConversation extends Conversation {
  * mounts it (chats or People) shows the right count.
  */
 const useLiveConversations = (
-  initialConversations: FullConversation[] = []
+  initialConversations: FullConversation[] = [],
+  currentUserId: string | null = null
 ) => {
   const router = useRouter();
   const { data } = useSession();
@@ -36,16 +38,10 @@ const useLiveConversations = (
     useState<FullConversation[]>(initialConversations);
 
   const email = data?.user?.email;
-  const currentUserId = useMemo(() => {
-    for (const conversation of conversations) {
-      const me = conversation.users.find((user) => user.email === email);
-      if (me) return me.id;
-    }
-    return null;
-  }, [conversations, email]);
 
   useEffect(() => {
-    if (email) pusherClient.subscribe(email);
+    const channel = currentUserId ? userChannel(currentUserId) : null;
+    if (channel) pusherClient.subscribe(channel);
 
     const newConversationHandler = (conversation: FullConversation) => {
       setConversations((current) => {
@@ -88,7 +84,7 @@ const useLiveConversations = (
       pusherClient.unbind("conversation:update", updateConversationHandler);
       pusherClient.unbind("conversation:remove", removeConversationHandler);
     };
-  }, [email, chatId, router]);
+  }, [currentUserId, chatId, router]);
 
   // The open chat counts as read.
   const unreadFor = (conversation: FullConversation) =>

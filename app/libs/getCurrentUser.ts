@@ -2,6 +2,7 @@
 import { cache } from "react";
 import getSession from "./getSession";
 import prisma from "./prismadb";
+import { publicUserSelect } from "./publicUser";
 
 // cache(): the sidebar, the chat list, the open chat and its messages all
 // ask for the current user; within one server request they now share a
@@ -13,6 +14,7 @@ const getCurrentUser = cache(async () => {
 
     const currentUser = await prisma.user.findUnique({
       where: { email: session.user.email },
+      select: publicUserSelect,
     });
 
     if (!currentUser) return null;

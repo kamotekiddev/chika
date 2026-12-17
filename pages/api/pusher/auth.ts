@@ -1,23 +1,53 @@
 import { NextApiRequest, NextApiResponse } from "next";
 import { getServerSession } from "next-auth";
 
-import { pusherServer } from "@/libs/pusher";
+import client from "@/libs/prismadb";
+import { parseChannel, pusherServer } from "@/libs/pusher";
 import { authOptions } from "@/api/auth/[...nextauth]/route";
 
+const PRESENCE_CHANNEL = "presence-messenger";
+
+/**
+ * Pusher calls this before a browser joins a private or presence channel.
+ * Everyone signed in may join presence; a user channel only by its user;
+ * a conversation channel only by the chat's members.
+ */
 export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
   const session = await getServerSession(req, res, authOptions);
-
   if (!session?.user?.email) return res.status(401).end();
 
   const socketId = req.body.socket_id;
-  const channel = req.body.channel_name;
-  const data = {
-    user_id: session.user.email,
-  };
+  const channel: string = req.body.channel_name;
 
-  const authResponse = pusherServer.authorizeChannel(socketId, channel, data);
-  res.send(authResponse);
+  if (channel === PRESENCE_CHANNEL) {
+    res.send(
+      pusherServer.authorizeChannel(socketId, channel, {
+        user_id: session.user.email,
+      })
+    );
+    return;
+  }
+
+  const target = parseChannel(channel);
+  if (!target) return res.status(403).end();
+
+  const user = await client.user.findUnique({
+    where: { email: session.user.email },
+    select: { id: true },
+  });
+  if (!user) return res.status(403).end();
+
+  const allowed =
+    target.kind === "user"
+      ? target.id === user.id
+      : !!(await client.conversation.findFirst({
+          where: { id: target.id, userIds: { has: user.id } },
+          select: { id: true },
+        }));
+  if (!allowed) return res.status(403).end();
+
+  res.send(pusherServer.authorizeChannel(socketId, channel));
 }

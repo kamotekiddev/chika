@@ -6,7 +6,7 @@ import { Dialog } from "@headlessui/react";
 import { FiSearch, FiX } from "react-icons/fi";
 import { twMerge } from "tailwind-merge";
 
-import { User } from "@prisma/client";
+import type { PublicUser } from "@/libs/publicUser";
 import Modal from "@/components/Modal";
 import Input from "@/components/Input";
 import Avatar from "@/components/Avatar";
@@ -15,7 +15,7 @@ import FormAlert from "@/components/auth/FormAlert";
 interface Props {
   isOpen: boolean;
   onClose: () => void;
-  users: User[];
+  users: PublicUser[];
 }
 
 const MIN_MEMBERS = 2;

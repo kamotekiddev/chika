@@ -1,5 +1,6 @@
 import client from "./prismadb";
 import getSession from "./getSession";
+import { publicUserSelect } from "./publicUser";
 
 const getUsers = async () => {
   const session = await getSession();
@@ -10,6 +11,7 @@ const getUsers = async () => {
     const users = await client.user.findMany({
       orderBy: { createdAt: "desc" },
       where: { NOT: { email: session.user.email } },
+      select: publicUserSelect,
     });
     return users;
   } catch (error) {
