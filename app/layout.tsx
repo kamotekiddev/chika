@@ -2,6 +2,7 @@ import "./globals.css";
 import { Gabarito, Onest } from "next/font/google";
 import AuthProvider from "@/context/AuthProvider";
 import ActiveStatus from "./components/ActiveStatus";
+import JsonLd from "./components/JsonLd";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/libs/site";
 
 const onest = Onest({
@@ -49,6 +50,7 @@ export default function RootLayout({ children }: Props) {
   return (
     <html lang="en" className={`${onest.variable} ${gabarito.variable}`}>
       <body className="font-sans">
+        <JsonLd />
         <ActiveStatus />
         <AuthProvider>{children}</AuthProvider>
       </body>
