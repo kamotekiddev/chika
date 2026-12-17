@@ -6,6 +6,8 @@ interface Props {
   tagline: string;
   /** A plain-English line under the tagline. */
   subline?: string;
+  /** Short lines about what the app does, shown on wide screens. */
+  points?: string[];
   children: ReactNode;
 }
 
@@ -15,7 +17,7 @@ interface Props {
  * so the form never strands at the left on tablets; on wide screens the
  * panel and sheet sit side by side.
  */
-const AuthShell = ({ tagline, subline, children }: Props) => {
+const AuthShell = ({ tagline, subline, points, children }: Props) => {
   return (
     <div className="flex min-h-[100dvh] flex-col bg-ube lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
       <div className="mx-auto flex w-full max-w-[440px] flex-col gap-3 px-7 pb-10 pt-14 lg:mx-0 lg:max-w-none lg:justify-center lg:px-16">
@@ -27,6 +29,22 @@ const AuthShell = ({ tagline, subline, children }: Props) => {
           <p className="max-w-sm text-base leading-relaxed text-lilac-soft lg:text-lg">
             {subline}
           </p>
+        )}
+        {points && points.length > 0 && (
+          <ul className="mt-6 hidden max-w-sm flex-col gap-3 lg:flex">
+            {points.map((point) => (
+              <li
+                key={point}
+                className="flex items-start gap-3 text-base leading-snug text-lilac-soft"
+              >
+                <span
+                  aria-hidden="true"
+                  className="mt-1.5 h-2.5 w-1.5 shrink-0 rotate-[35deg] rounded-full bg-kamote-light"
+                />
+                {point}
+              </li>
+            ))}
+          </ul>
         )}
       </div>
       <main className="flex flex-1 flex-col items-center rounded-t-[32px] bg-lilac-50 px-6 py-7 lg:justify-center lg:rounded-none lg:px-12">

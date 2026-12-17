@@ -66,6 +66,11 @@ export default function SignIn() {
     <AuthShell
       tagline="Merienda's ready. Ano'ng chika?"
       subline="Catch up with your people, live."
+      points={[
+        "Chat one-to-one or in groups, in real time.",
+        "See who's online and who has read your message.",
+        "Sign in with GitHub or Google, or use your email.",
+      ]}
     >
       <h1 className="font-display text-[26px] font-extrabold tracking-[-0.01em]">
         Sign in
