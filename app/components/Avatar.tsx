@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { User } from "@prisma/client";
+import type { PublicUser } from "@/libs/publicUser";
 import { twMerge } from "tailwind-merge";
 
 import useActiveUserList from "@/hooks/useActiveUserList";
@@ -20,7 +20,7 @@ const SIZES: Record<
 };
 
 interface Props {
-  user?: Pick<User, "id" | "name" | "email" | "image"> | null;
+  user?: Pick<PublicUser, "id" | "name" | "email" | "image"> | null;
   size?: Size;
   /** Show the green dot while this person is online. */
   showStatus?: boolean;

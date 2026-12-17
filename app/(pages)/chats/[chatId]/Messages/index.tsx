@@ -1,11 +1,11 @@
 "use client";
 
-import _ from "lodash";
 import axios from "axios";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Conversation, Message, User } from "@prisma/client";
+import { Conversation, Message } from "@prisma/client";
+import type { PublicUser } from "@/libs/publicUser";
 
-import { pusherClient } from "@/libs/pusher";
+import { conversationChannel, pusherClient } from "@/libs/pusher";
 import { getMealDivider, getMealKey } from "@/libs/mealtime";
 import { mergeMessage } from "@/libs/unread";
 import { getFirstName } from "@/libs/avatar";
@@ -15,14 +15,14 @@ import MessageGroup from "./MessageGroup";
 import TypingBox from "./TypingBox";
 
 export interface FullMessage extends Message {
-  sender: User;
-  seenByUsers: User[];
+  sender: PublicUser;
+  seenByUsers: PublicUser[];
 }
 
 interface Props {
   initialMessages: FullMessage[];
-  conversation: Conversation & { users: User[] };
-  user: User;
+  conversation: Conversation & { users: PublicUser[] };
+  user: PublicUser;
 }
 
 type Block =
@@ -30,7 +30,7 @@ type Block =
   | {
       type: "group";
       key: string;
-      sender: User;
+      sender: PublicUser;
       isOwn: boolean;
       messages: FullMessage[];
     };
@@ -100,13 +100,14 @@ const Messages = ({ initialMessages, conversation, user }: Props) => {
   }, [conversationId]);
 
   useEffect(() => {
-    pusherClient.subscribe(conversationId);
+    pusherClient.subscribe(conversationChannel(conversationId));
 
     const messageHandler = (incomingMessage: FullMessage) => {
       axios.post(`/api/conversations/${conversationId}/seen`).catch(() => {});
       setTimeout(() => {
         setMessages((current) => {
-          if (_.find(current, { id: incomingMessage.id })) return current;
+          if (current.some((message) => message.id === incomingMessage.id))
+            return current;
           return [...current, incomingMessage];
         });
       }, 2000);
@@ -125,7 +126,7 @@ const Messages = ({ initialMessages, conversation, user }: Props) => {
     pusherClient.bind("message:update", updateMessageHandler);
 
     return () => {
-      pusherClient.unsubscribe(conversationId);
+      pusherClient.unsubscribe(conversationChannel(conversationId));
       pusherClient.unbind("messages:new", messageHandler);
       pusherClient.unbind("message:update", updateMessageHandler);
     };

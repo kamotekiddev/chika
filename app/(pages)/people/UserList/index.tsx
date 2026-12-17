@@ -4,14 +4,15 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { FiSearch } from "react-icons/fi";
 
-import { Conversation, User } from "@prisma/client";
+import { Conversation } from "@prisma/client";
+import type { PublicUser } from "@/libs/publicUser";
 import LoadingModal from "@/components/LoadingModal";
 import FormAlert from "@/components/auth/FormAlert";
 import useActiveUserList from "@/hooks/useActiveUserList";
 import UserListItem from "./UserListItem";
 
 interface Props {
-  users?: User[];
+  users?: PublicUser[];
 }
 
 const UserList = ({ users = [] }: Props) => {
@@ -21,7 +22,7 @@ const UserList = ({ users = [] }: Props) => {
   const [query, setQuery] = useState("");
   const { members } = useActiveUserList();
 
-  const handleSelect = async (user: User) => {
+  const handleSelect = async (user: PublicUser) => {
     setLoading(true);
     setError("");
     try {
@@ -34,7 +35,9 @@ const UserList = ({ users = [] }: Props) => {
       router.push(`/chats/${data.id}`);
     } catch {
       setLoading(false);
-      setError(`Couldn't open your chat with ${user.name ?? "them"}. Try again.`);
+      setError(
+        `Couldn't open your chat with ${user.name ?? "them"}. Try again.`
+      );
     }
   };
 
@@ -43,7 +46,8 @@ const UserList = ({ users = [] }: Props) => {
     const matches = users
       .filter((user) => !term || user.name?.toLowerCase().includes(term))
       .sort((a, b) => (a.name ?? "").localeCompare(b.name ?? ""));
-    const isOnline = (user: User) => !!user.email && members.includes(user.email);
+    const isOnline = (user: PublicUser) =>
+      !!user.email && members.includes(user.email);
     return {
       online: matches.filter(isOnline),
       offline: matches.filter((user) => !isOnline(user)),
@@ -93,7 +97,8 @@ const UserList = ({ users = [] }: Props) => {
           )}
           {!users.length && (
             <p className="px-4 py-10 text-center text-sm text-ink-muted">
-              No one else is here yet. Share Chika with a friend to start chatting.
+              No one else is here yet. Share Chika with a friend to start
+              chatting.
             </p>
           )}
           {!!users.length && !online.length && !offline.length && (
@@ -103,9 +108,16 @@ const UserList = ({ users = [] }: Props) => {
           )}
           {!!online.length && (
             <>
-              <h2 className="px-3 pb-1 pt-2 text-xs font-bold text-ube">Online now</h2>
+              <h2 className="px-3 pb-1 pt-2 text-xs font-bold text-ube">
+                Online now
+              </h2>
               {online.map((user) => (
-                <UserListItem key={user.id} user={user} isOnline onSelect={handleSelect} />
+                <UserListItem
+                  key={user.id}
+                  user={user}
+                  isOnline
+                  onSelect={handleSelect}
+                />
               ))}
             </>
           )}

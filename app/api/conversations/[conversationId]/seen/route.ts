@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import getCurrentUser from "@/libs/getCurrentUser";
 import client from "@/libs/prismadb";
-import { publicUserSelect, triggerAll } from "@/libs/publicUser";
+import { publicUserSelect } from "@/libs/publicUser";
+import { conversationChannel, triggerAll, userChannel } from "@/libs/pusher";
 
 interface Params {
   params: { conversationId?: string };
@@ -16,8 +17,9 @@ export async function POST(request: Request, { params }: Params) {
     if (!currentUser?.id || !currentUser.email)
       return new NextResponse("Unauthorized", { status: 401 });
 
-    const conversation = await client.conversation.findUnique({
-      where: { id: conversationId },
+    // Only a member may mark a chat seen.
+    const conversation = await client.conversation.findFirst({
+      where: { id: conversationId, userIds: { has: currentUser.id } },
       include: {
         // Only the newest message is marked seen.
         messages: {
@@ -29,7 +31,7 @@ export async function POST(request: Request, { params }: Params) {
       },
     });
 
-    if (!conversation) return new NextResponse("Invalid ID", { status: 400 });
+    if (!conversation) return new NextResponse("Not found", { status: 404 });
     const lastMessage = conversation.messages[0];
 
     if (!lastMessage) return NextResponse.json(conversation);
@@ -51,18 +53,18 @@ export async function POST(request: Request, { params }: Params) {
     const alreadySeen = lastMessage.seenByIds.includes(currentUser.id);
     await triggerAll([
       [
-        currentUser.email,
+        userChannel(currentUser.id),
         "conversation:update",
         { id: conversationId, messages: [updatedMessage] },
       ],
       ...(alreadySeen
         ? []
         : [
-            [conversationId!, "message:update", updatedMessage] as [
-              string,
-              string,
-              unknown
-            ],
+            [
+              conversationChannel(conversationId!),
+              "message:update",
+              updatedMessage,
+            ] as [string, string, unknown],
           ]),
     ]);
 

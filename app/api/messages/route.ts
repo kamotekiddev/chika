@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import getCurrentUser from "@/libs/getCurrentUser";
 import client from "@/libs/prismadb";
-import { publicUserSelect, triggerAll } from "@/libs/publicUser";
+import { publicUserSelect } from "@/libs/publicUser";
+import { conversationChannel, triggerAll, userChannel } from "@/libs/pusher";
 
 export async function POST(request: Request) {
   try {
@@ -11,6 +12,13 @@ export async function POST(request: Request) {
 
     if (!currentUser?.id || !currentUser?.email)
       return new NextResponse("Unauthorized", { status: 401 });
+
+    // Only a member may post to a chat.
+    const conversation = await client.conversation.findFirst({
+      where: { id: conversationId, userIds: { has: currentUser.id } },
+      select: { userIds: true },
+    });
+    if (!conversation) return new NextResponse("Not found", { status: 404 });
 
     const newMessage = await client.message.create({
       data: {
@@ -29,27 +37,21 @@ export async function POST(request: Request) {
       },
     });
 
-    const updatedConversation = await client.conversation.update({
+    await client.conversation.update({
       where: { id: conversationId },
-      data: {
-        lastMessageAt: new Date(),
-        messages: { connect: { id: newMessage.id } },
-      },
-      include: { users: true },
+      data: { lastMessageAt: new Date() },
     });
 
     await triggerAll([
-      [conversationId, "messages:new", newMessage],
-      ...updatedConversation.users
-        .filter((user) => user.email)
-        .map(
-          (user) =>
-            [
-              user.email!,
-              "conversation:update",
-              { id: conversationId, messages: [newMessage] },
-            ] as [string, string, unknown]
-        ),
+      [conversationChannel(conversationId), "messages:new", newMessage],
+      ...conversation.userIds.map(
+        (userId) =>
+          [
+            userChannel(userId),
+            "conversation:update",
+            { id: conversationId, messages: [newMessage] },
+          ] as [string, string, unknown]
+      ),
     ]);
 
     return NextResponse.json(newMessage);

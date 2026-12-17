@@ -1,8 +1,8 @@
-import { User } from "@prisma/client";
+import type { PublicUser } from "@/libs/publicUser";
 import { useSession } from "next-auth/react";
 import { useMemo } from "react";
 
-const useOtherUsers = (users: User[]) => {
+const useOtherUsers = (users: PublicUser[]) => {
   const session = useSession();
 
   const otherUsers = useMemo(() => {

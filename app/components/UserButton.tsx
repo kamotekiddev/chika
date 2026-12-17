@@ -4,11 +4,11 @@ import { Fragment } from "react";
 import { signOut } from "next-auth/react";
 import { Menu, Transition } from "@headlessui/react";
 import { FiLogOut } from "react-icons/fi";
-import { User } from "@prisma/client";
+import type { PublicUser } from "@/libs/publicUser";
 import Avatar from "./Avatar";
 
 interface Props {
-  user: User | null;
+  user: PublicUser | null;
 }
 
 const UserButton = ({ user }: Props) => {
@@ -22,7 +22,9 @@ const UserButton = ({ user }: Props) => {
           <span className="block truncate text-sm font-semibold text-white">
             {user.name}
           </span>
-          <span className="block truncate text-xs text-lilac-dim">{user.email}</span>
+          <span className="block truncate text-xs text-lilac-dim">
+            {user.email}
+          </span>
         </span>
       </Menu.Button>
       <Transition

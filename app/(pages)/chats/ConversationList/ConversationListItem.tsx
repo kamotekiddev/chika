@@ -8,6 +8,7 @@ import useNow from "@/hooks/useNow";
 import Avatar from "@/components/Avatar";
 import UnreadBadge from "@/components/UnreadBadge";
 import { formatListTime } from "@/libs/chatTime";
+import { capUnread } from "@/libs/unread";
 import { getFirstName } from "@/libs/avatar";
 import AvatarGroup from "../AvatarGroup";
 
@@ -95,7 +96,7 @@ const ConversationListItem = ({
               {preview}
             </span>
           )}
-          <UnreadBadge count={unread} />
+          <UnreadBadge {...capUnread(unread)} />
         </span>
       </span>
     </Link>

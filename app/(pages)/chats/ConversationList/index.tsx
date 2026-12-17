@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { FiPlus, FiSearch } from "react-icons/fi";
 import { twMerge } from "tailwind-merge";
 
-import { User } from "@prisma/client";
+import type { PublicUser } from "@/libs/publicUser";
 import { countUnread } from "@/libs/unread";
 import ConversationListItem from "./ConversationListItem";
 import CreateGroupChatModal from "./CreateGroupChatModal";
@@ -17,7 +17,8 @@ export type { FullConversation };
 
 interface Props {
   initialConversations?: FullConversation[];
-  users: User[];
+  users: PublicUser[];
+  currentUserId: string | null;
 }
 
 const lastActivity = (conversation: FullConversation) => {
@@ -25,9 +26,15 @@ const lastActivity = (conversation: FullConversation) => {
   return new Date(last?.createdAt || conversation.lastMessageAt || 0).getTime();
 };
 
-const ConversationList = ({ initialConversations, users }: Props) => {
-  const { conversations, currentUserId, chatId, email } =
-    useLiveConversations(initialConversations);
+const ConversationList = ({
+  initialConversations,
+  users,
+  currentUserId,
+}: Props) => {
+  const { conversations, chatId, email } = useLiveConversations(
+    initialConversations,
+    currentUserId
+  );
   const [query, setQuery] = useState("");
   const { isOpen } = useConversation();
   const [isModalOpen, setModalOpen] = useState(false);

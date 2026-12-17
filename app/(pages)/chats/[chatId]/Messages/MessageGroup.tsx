@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { format } from "date-fns";
-import { User } from "@prisma/client";
+import type { PublicUser } from "@/libs/publicUser";
 import { twMerge } from "tailwind-merge";
 
 import { FullMessage } from ".";
@@ -9,12 +9,12 @@ import { getAvatarTone } from "@/libs/avatar";
 
 interface Props {
   messages: FullMessage[];
-  sender: User;
+  sender: PublicUser;
   isOwn: boolean;
   /** Show the sender's name above the run (group chats, other people). */
   showName: boolean;
   /** People who have seen this run's last message, shown as small avatars. */
-  seenBy?: User[];
+  seenBy?: PublicUser[];
 }
 
 // Rounded corners for each bubble in a run. The corner nearest the sender

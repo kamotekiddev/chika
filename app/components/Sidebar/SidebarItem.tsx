@@ -9,9 +9,17 @@ interface Props {
   label: string;
   isActive?: boolean;
   unread?: number;
+  unreadMore?: boolean;
 }
 
-const SidebarItem = ({ href, isActive, icon: Icon, label, unread = 0 }: Props) => {
+const SidebarItem = ({
+  href,
+  isActive,
+  icon: Icon,
+  label,
+  unread = 0,
+  unreadMore = false,
+}: Props) => {
   return (
     <Link
       href={href}
@@ -23,7 +31,7 @@ const SidebarItem = ({ href, isActive, icon: Icon, label, unread = 0 }: Props) =
     >
       <Icon aria-hidden="true" className="h-[22px] w-[22px] shrink-0" />
       <span className="flex-1">{label}</span>
-      <UnreadBadge count={unread} className="text-xs" />
+      <UnreadBadge count={unread} more={unreadMore} className="text-xs" />
     </Link>
   );
 };

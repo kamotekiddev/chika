@@ -1,17 +1,23 @@
 import { NextResponse } from "next/server";
 import client from "@/libs/prismadb";
 import getCurrentUser from "@/libs/getCurrentUser";
-import { publicUserSelect, triggerAll } from "@/libs/publicUser";
+import { publicUserSelect } from "@/libs/publicUser";
+import { triggerAll, userChannel } from "@/libs/pusher";
 
 interface NewConversation {
-  users: { email: string | null }[];
+  users: { id: string }[];
 }
 
 const notifyNewConversation = (conversation: NewConversation) =>
   triggerAll(
-    conversation.users
-      .filter((user) => user.email)
-      .map((user) => [user.email!, "conversation:new", conversation])
+    conversation.users.map(
+      (user) =>
+        [userChannel(user.id), "conversation:new", conversation] as [
+          string,
+          string,
+          unknown
+        ]
+    )
   );
 
 export async function POST(request: Request) {

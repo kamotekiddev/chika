@@ -1,9 +1,9 @@
-import { User } from "@prisma/client";
+import type { PublicUser } from "@/libs/publicUser";
 import { twMerge } from "tailwind-merge";
 import Avatar from "@/components/Avatar";
 
 interface Props {
-  users: User[];
+  users: PublicUser[];
   size?: "sm" | "md" | "lg";
   /** Colour of the surface behind, used for the ring between the two avatars. */
   ringClassName?: string;
