@@ -22,12 +22,15 @@ const gabarito = Gabarito({
   adjustFontFallback: false,
 });
 
+export const viewport = {
+  themeColor: "#4A1F73",
+};
+
 export const metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
-  themeColor: "#4A1F73",
   // Every address that serves this page names the same one as its home,
   // so ?callbackUrl= and the old vercel.app domain don't split it.
   alternates: { canonical: "/" },

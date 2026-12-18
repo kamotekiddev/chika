@@ -1,4 +1,4 @@
-import { ImageResponse } from "next/server";
+import { ImageResponse } from "next/og";
 import { SITE_NAME } from "./site";
 
 export const SHARE_IMAGE_SIZE = { width: 1200, height: 630 };
