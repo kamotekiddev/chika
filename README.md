@@ -1,34 +1,64 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Chika
 
-## Getting Started
+> Ano'ng chika? Catch up with your people, live.
 
-First, run the development server:
+Chika is a real-time chat app: one-to-one and group chats, live delivery and seen-by, who's online, and unread counts. It lives at [chika.kamote.dev](https://chika.kamote.dev). See [PRODUCT.md](PRODUCT.md) for who it's for and [docs/screens.md](docs/screens.md) for the design.
+
+## Stack
+
+- **Next.js 16** (App Router, Turbopack) and **React 19**
+- **Tailwind CSS 4**, with the palette in `@theme` in [app/globals.css](app/globals.css), and **Headless UI 2** for dialogs and menus
+- **Prisma 6** with **Postgres** (Neon)
+- **NextAuth 4** for email/password and Google sign-in (JWT sessions)
+- **Pusher Channels** for live updates, on private and presence channels authorised by [app/api/pusher/auth/route.ts](app/api/pusher/auth/route.ts)
+- Deployed on **Vercel**, Node.js 26
+
+## Getting started
+
+You need Node.js 26 and access to the `chika` Vercel project.
+
+```bash
+npm install
+```
+
+```bash
+vercel env pull .env.local
+```
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+`npm install` runs `prisma generate`. The environment variables are:
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+| Variable | What it is |
+|---|---|
+| `DATABASE_URL` | Postgres connection string (the Development database locally) |
+| `SHADOW_DATABASE_URL` | Scratch database `prisma migrate dev` uses to check migrations |
+| `NEXTAUTH_URL` | The app's own address, e.g. `http://localhost:3000` |
+| `NEXTAUTH_SECRET` | Signs session tokens |
+| `GOOGLE_ID`, `GOOGLE_SECRET` | Google OAuth client. Its redirect URI is `<NEXTAUTH_URL>/api/auth/callback/google` |
+| `PUSHER_APP_ID`, `PUSHER_SECRET`, `NEXT_PUBLIC_PUSHER_KEY` | Pusher Channels app |
+| `NEXT_PUBLIC_PUSHER_CLUSTER` | Pusher cluster, `ap1` if unset |
 
-## Learn More
+## Scripts
 
-To learn more about Next.js, take a look at the following resources:
+| Command | Does |
+|---|---|
+| `npm run dev` | Development server |
+| `npm run build` / `npm start` | Production build and server |
+| `npm run lint` | ESLint (flat config in [eslint.config.mjs](eslint.config.mjs)) |
+| `npx tsc --noEmit` | Type check |
+| `npm run smoke` | Signed-out checks against a running server (see [docs/smoke-test.md](docs/smoke-test.md)) |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs the type check, lint, build and smoke checks on every pull request.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
+## Database
 
-## Deploy on Vercel
+The schema is in [prisma/schema.prisma](prisma/schema.prisma) and changes go through migrations in `prisma/migrations/`. [docs/database-migrations.md](docs/database-migrations.md) explains the one-time move from `db push` and the routine from then on.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Before merging
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+Run the checklist in [docs/smoke-test.md](docs/smoke-test.md) on the Vercel preview. Its signed-in part needs two test accounts in the Development database.
