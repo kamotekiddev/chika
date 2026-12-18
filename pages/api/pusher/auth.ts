@@ -2,8 +2,9 @@ import { NextApiRequest, NextApiResponse } from "next";
 import { getServerSession } from "next-auth";
 
 import client from "@/libs/prismadb";
-import { parseChannel, pusherServer } from "@/libs/pusher";
-import { authOptions } from "@/api/auth/[...nextauth]/route";
+import { parseChannel } from "@/libs/pusher";
+import { pusherServer } from "@/libs/pusher-server";
+import { authOptions } from "@/libs/authOptions";
 
 const PRESENCE_CHANNEL = "presence-messenger";
 
@@ -17,10 +18,17 @@ export default async function handler(
   res: NextApiResponse
 ) {
   const session = await getServerSession(req, res, authOptions);
-  if (!session?.user?.email) return res.status(401).end();
+  if (!session?.user?.email) {
+    res.status(401).end();
+    return;
+  }
 
-  const socketId = req.body.socket_id;
-  const channel: string = req.body.channel_name;
+  const socketId = req.body?.socket_id;
+  const channel = req.body?.channel_name;
+  if (typeof socketId !== "string" || typeof channel !== "string") {
+    res.status(400).end();
+    return;
+  }
 
   if (channel === PRESENCE_CHANNEL) {
     res.send(
@@ -32,13 +40,19 @@ export default async function handler(
   }
 
   const target = parseChannel(channel);
-  if (!target) return res.status(403).end();
+  if (!target) {
+    res.status(403).end();
+    return;
+  }
 
   const user = await client.user.findUnique({
     where: { email: session.user.email },
     select: { id: true },
   });
-  if (!user) return res.status(403).end();
+  if (!user) {
+    res.status(403).end();
+    return;
+  }
 
   const allowed =
     target.kind === "user"
@@ -47,7 +61,10 @@ export default async function handler(
           where: { id: target.id, userIds: { has: user.id } },
           select: { id: true },
         }));
-  if (!allowed) return res.status(403).end();
+  if (!allowed) {
+    res.status(403).end();
+    return;
+  }
 
   res.send(pusherServer.authorizeChannel(socketId, channel));
 }

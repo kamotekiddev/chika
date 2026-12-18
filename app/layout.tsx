@@ -5,10 +5,13 @@ import ActiveStatus from "./components/ActiveStatus";
 import JsonLd from "./components/JsonLd";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/libs/site";
 
+// Next 13.5 has no fallback-font metrics for Onest or Gabarito, so the
+// automatic fallback adjustment is off; expect a small shift on font swap.
 const onest = Onest({
   subsets: ["latin"],
   variable: "--font-onest",
   display: "swap",
+  adjustFontFallback: false,
 });
 
 const gabarito = Gabarito({
@@ -16,6 +19,7 @@ const gabarito = Gabarito({
   weight: ["600", "700", "800"],
   variable: "--font-gabarito",
   display: "swap",
+  adjustFontFallback: false,
 });
 
 export const metadata = {

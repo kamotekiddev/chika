@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import client from "@/libs/prismadb";
 import getCurrentUser from "@/libs/getCurrentUser";
 import { publicUserSelect } from "@/libs/publicUser";
-import { triggerAll, userChannel } from "@/libs/pusher";
+import { userChannel } from "@/libs/pusher";
+import { triggerAll } from "@/libs/pusher-server";
 
 interface NewConversation {
   users: { id: string }[];
