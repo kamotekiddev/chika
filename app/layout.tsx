@@ -58,8 +58,11 @@ export default function RootLayout({ children }: Props) {
     <html lang="en" className={`${onest.variable} ${gabarito.variable}`}>
       <body className="font-sans">
         <JsonLd />
-        <ActiveStatus />
-        <AuthProvider>{children}</AuthProvider>
+        <AuthProvider>
+          {/* Inside the provider: it waits for a session before joining. */}
+          <ActiveStatus />
+          {children}
+        </AuthProvider>
       </body>
     </html>
   );
