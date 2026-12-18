@@ -9,7 +9,7 @@ export const KamoteMark = ({ className }: MarkProps) => (
   <span
     aria-hidden="true"
     className={twMerge(
-      "inline-block h-6 w-3.5 rotate-[35deg] rounded-full bg-kamote-light",
+      "inline-block h-6 w-3.5 rotate-35 rounded-full bg-kamote-light",
       className
     )}
   />

@@ -62,7 +62,7 @@ const MessageGroup = ({
       <p
         key={message.id}
         className={twMerge(
-          "w-fit max-w-full whitespace-pre-wrap break-words px-3.5 py-[9px]",
+          "w-fit max-w-full whitespace-pre-wrap wrap-break-word px-3.5 py-[9px]",
           radius(isOwn, index, messages.length),
           isOwn ? "bg-kamote text-white" : "bg-lilac-200 text-ink"
         )}

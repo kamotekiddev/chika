@@ -20,14 +20,14 @@ interface Props {
  */
 const AuthShell = ({ tagline, subline, points, children }: Props) => {
   return (
-    <div className="flex min-h-[100dvh] flex-col bg-ube lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+    <div className="flex min-h-dvh flex-col bg-ube lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
       <div className="mx-auto flex w-full max-w-[440px] flex-col gap-3 px-7 pb-10 pt-14 lg:mx-0 lg:max-w-none lg:justify-center lg:px-16">
         <Logo className="text-[68px] lg:text-[96px]" />
         <p className="mt-2 font-display text-[22px] font-bold text-kamote-peach lg:text-[28px]">
           {tagline}
         </p>
         {subline && (
-          <p className="max-w-sm text-base leading-relaxed text-lilac-soft lg:text-lg">
+          <p className="max-w-sm text-base leading-relaxed text-lilac-soft lg:text-lg/7">
             {subline}
           </p>
         )}
@@ -40,7 +40,7 @@ const AuthShell = ({ tagline, subline, points, children }: Props) => {
               >
                 <span
                   aria-hidden="true"
-                  className="mt-1.5 h-2.5 w-1.5 shrink-0 rotate-[35deg] rounded-full bg-kamote-light"
+                  className="mt-1.5 h-2.5 w-1.5 shrink-0 rotate-35 rounded-full bg-kamote-light"
                 />
                 {point}
               </li>

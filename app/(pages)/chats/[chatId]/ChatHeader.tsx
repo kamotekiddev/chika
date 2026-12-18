@@ -94,7 +94,7 @@ const ChatHeader = ({ conversation }: Props) => {
             leaveFrom="opacity-100"
             leaveTo="opacity-0"
           >
-            <MenuItems className="absolute right-0 z-20 mt-2 w-56 origin-top-right rounded-2xl bg-white p-1.5 shadow-dialog focus:outline-none">
+            <MenuItems className="absolute right-0 z-20 mt-2 w-56 origin-top-right rounded-2xl bg-white p-1.5 shadow-dialog focus:outline-hidden">
               <MenuItem>
                 {({ focus }) => (
                   <button

@@ -17,7 +17,7 @@ const ChatLayout = async ({ children }: Props) => {
   ]);
 
   return (
-    <div className="h-[100dvh]">
+    <div className="h-dvh">
       <Sidebar>
         <ConversationList
           initialConversations={conversations}

@@ -16,7 +16,7 @@ const ChatLayout = async ({ children }: Props) => {
   ]);
 
   return (
-    <div className="h-[100dvh]">
+    <div className="h-dvh">
       <UnreadCountSync
         initialConversations={conversations}
         currentUserId={currentUser?.id ?? null}
