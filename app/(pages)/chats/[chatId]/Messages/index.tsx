@@ -83,11 +83,15 @@ const Messages = ({ initialMessages, conversation, user }: Props) => {
   const now = useNow();
   const ready = now !== null;
   // Announce new messages to screen readers, but not the history that
-  // appears when the chat first opens.
-  const [announce, setAnnounce] = useState(false);
+  // appears when the chat first opens: the list turns into a live region
+  // only after that history is on screen.
+  const listRef = useRef<HTMLDivElement>(null);
+  const hasMessages = messages.length > 0;
   useEffect(() => {
-    if (ready) setAnnounce(true);
-  }, [ready]);
+    if (!ready) return;
+    listRef.current?.setAttribute("aria-live", "polite");
+    listRef.current?.setAttribute("aria-relevant", "additions");
+  }, [ready, hasMessages]);
 
   const others = conversation.users.filter((member) => member.id !== user.id);
   const chatName = conversation.name || others[0]?.name || "this chat";
@@ -215,8 +219,7 @@ const Messages = ({ initialMessages, conversation, user }: Props) => {
       ) : (
         <div
           className="flex flex-col gap-3 overflow-y-auto px-3.5 py-4 text-[15px] leading-[1.4] lg:px-6"
-          aria-live={announce ? "polite" : undefined}
-          aria-relevant={announce ? "additions" : undefined}
+          ref={listRef}
         >
           {blocks.map((block) => {
             if (block.type === "divider") {
