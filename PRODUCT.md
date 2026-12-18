@@ -49,7 +49,7 @@ No schema or API changes in this scope.
 
 Out of scope for now (future tickets): sending images (the schema has `Message.image`, but there is no upload), a typing indicator, and profile editing.
 
-Stack: Next.js 13 (app router), React 18, Tailwind CSS 3, Headless UI, Prisma with Postgres, NextAuth, Pusher; deployed on Vercel.
+Stack: Next.js 16 (app router), React 19, Tailwind CSS 4, Headless UI 2, Prisma 6 with Postgres, NextAuth 4, Pusher; deployed on Vercel. Versions as of the December 2026 upgrade (see docs/upgrade-plan.md).
 
 ## Brand Commitments
 

@@ -26,7 +26,7 @@ That gives you the Development database. Then build and start the branch locally
 
 ### Sign-in
 
-- [ ] Sign up a new account with email and password; you land on Chats.
+- [ ] Sign up a new account with email and password; you're sent to the sign-in page. Sign in there and you land on Chats.
 - [ ] Sign out, then sign in again with email and password.
 - [ ] A wrong password shows the friendly error, not a crash.
 - [ ] Sign in with Google. This only works where the address is registered as a redirect URI in the Google OAuth client (`http://localhost:3000/api/auth/callback/google` locally). Per-deploy preview URLs aren't, so check Google sign-in locally or on production after the deploy.
@@ -56,4 +56,5 @@ That gives you the Development database. Then build and start the branch locally
 
 | Date | Branch | Who | Result |
 |---|---|---|---|
-| | `main` (baseline) | | not run yet |
+| 2026-12-18 | `main` (baseline) | Claude Code | Partly run: only the two issues below, both reproduced. Predates the upgrade. |
+| 2026-12-18 | `chore/upgrade-09-docs` (all nine upgrade PRs) | Claude Code | **Passed**, locally against Development. Not run: Google sign-in (needs a real Google account) and the loading modal (never on screen long enough to check). Two issues, also on `main`: after signing in without a reload you don't join presence (offline to everyone, nobody shown online); the chat list can go stale after switching pages (missing new chats and messages, unread badge cleared) until a reload. Fixed in #19 (presence) and #20 (chat list), both retested end to end. |

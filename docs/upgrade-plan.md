@@ -2,7 +2,33 @@
 
 Audit date: 2026-12-18. Base: `origin/main` at `0e0367d` (every feature branch, including `fix/dev-console-warnings`, is already merged, so nothing has to land first).
 
-## Where the project stands
+## Status (2026-12-18)
+
+All nine tickets are implemented on stacked local branches, each based on the one before. None is pushed yet.
+
+| # | Branch | Verified |
+|---|---|---|
+| 1 | `chore/upgrade-01-ci` | Build, type check, lint, 16 signed-out checks in a clean checkout with CI's placeholder env. The workflow itself runs only once pushed. The signed-in checklist runs locally, because Preview shares Production's database |
+| 2 | `chore/upgrade-02-security` | Checks pass; `tar` gone; no SVG or `tailwindui.com` images stored in Development |
+| 3 | `chore/upgrade-03-headlessui` | Checks pass; dialogs and menus clicked through on a mock page |
+| 4 | `chore/upgrade-04-next15` | Checks pass; **0 production vulnerabilities**; Pusher auth tested with a local test session |
+| 5 | `chore/upgrade-05-next16` | Checks pass; dialogs and menus clicked through again |
+| 6 | `chore/upgrade-06-tailwind4` | Checks pass; computed styles of 5 screens match the Tailwind 3 build |
+| 7 | `chore/upgrade-07-prisma6` | Checks pass; Development matches the baseline; Prisma 6 reads both join tables; the Prisma 6 CLI's `deepmerge-ts` and `effect` are pinned to patched versions (npm `overrides`). **No migration has been run** |
+| 8 | `chore/upgrade-08-libs` | Checks pass; time labels identical under date-fns 2 and 4 |
+| 9 | `chore/upgrade-09-docs` | This file, README, PRODUCT.md |
+
+Changes from the plan:
+
+- **T4** also moved `pages/api/pusher/auth.ts` to `app/api/pusher/auth/route.ts` (planned as deferred). On Next 15 the `server-only` guard made the old route return 500.
+- **T5** stays on ESLint 9 (end of life). Next's bundled React, import and jsx-a11y plugins don't support ESLint 10 yet. Three new react-hooks errors were fixed in code. One of the fixes also removes a duplicate presence binding that added people to the online list twice. It didn't show, because the UI only checks whether someone is on the list.
+- **T6** removed `@tailwindcss/typography` and `tailwind-scrollbar-hide` (unused) instead of upgrading them.
+
+`npm audit` on the last branch: **0 vulnerabilities**, including dev tools. On the last branch, `/chats`, `/people` and a real chat also render with a local test session against Development (read-only).
+
+The signed-in checklist in [smoke-test.md](smoke-test.md) passed on 2026-12-18, run locally against Development (previews use the Production database); see its Results table. Still to do by hand: the one-time migration steps in [database-migrations.md](database-migrations.md) for each database.
+
+## Where the project stood
 
 **Runtime:** Node 26.x (`engines`, Vercel default). Deployed on Vercel.
 
@@ -57,7 +83,7 @@ Audit date: 2026-12-18. Base: `origin/main` at `0e0367d` (every feature branch, 
 
 ## Proposed tickets
 
-Each ticket is its own branch and PR, verified by CI and the smoke checklist on a Vercel preview before merge. They run in order because almost all of them edit `package.json` and the lockfile.
+Each ticket is its own branch and PR, verified by CI and the smoke checklist (signed-in part run locally against Development) before merge. They run in order because almost all of them edit `package.json` and the lockfile.
 
 | # | Ticket | Blocked by | What it delivers |
 |---|---|---|---|
