@@ -77,7 +77,7 @@ const MobileFooter = ({ user }: Props) => {
           leaveFrom="opacity-100"
           leaveTo="opacity-0"
         >
-          <MenuItems className="absolute bottom-full right-0 mb-2 w-56 rounded-2xl bg-white p-1.5 shadow-dialog focus:outline-none">
+          <MenuItems className="absolute bottom-full right-0 mb-2 w-56 rounded-2xl bg-white p-1.5 shadow-dialog focus:outline-hidden">
             {user && (
               <div className="px-3 py-2">
                 <p className="truncate text-sm font-semibold">{user.name}</p>

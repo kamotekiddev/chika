@@ -22,7 +22,7 @@ const SIZES: Record<Size, string> = {
 const Modal = ({ isOpen, onClose, children, size = "medium" }: Props) => {
   return (
     <Transition appear show={isOpen} as={Fragment}>
-      <Dialog as="div" className="relative z-[1000]" onClose={onClose}>
+      <Dialog as="div" className="relative z-1000" onClose={onClose}>
         <TransitionChild
           as={Fragment}
           enter="ease-out duration-200"

@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 const NotFound = () => {
   return (
-    <main className="flex min-h-[100dvh] flex-col items-center justify-center gap-4 bg-lilac-50 px-8 py-16 text-center">
+    <main className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-lilac-50 px-8 py-16 text-center">
       <span
         aria-hidden="true"
         className="relative grid h-[140px] w-[140px] place-items-center rounded-full bg-lilac-200"

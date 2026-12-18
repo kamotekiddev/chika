@@ -1,6 +1,61 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@plugin "@tailwindcss/forms";
+
+@theme {
+  --color-ube: #4a1f73;
+  --color-ube-light: #6a3699;
+  --color-ube-deep: #3b1a5c;
+  --color-ube-dark: #331352;
+
+  --color-kamote: #b8501c;
+  --color-kamote-dark: #9a4316;
+  --color-kamote-light: #e07a35;
+  --color-kamote-peach: #f4c9a6;
+
+  --color-pandan: #2e8b57;
+  --color-pandan-text: #22714a;
+  --color-pandan-bright: #3dbe74;
+
+  --color-lilac-50: #fbf8fd;
+  --color-lilac-100: #f4eef8;
+  --color-lilac-200: #f0e8f6;
+  --color-lilac-300: #e6dcee;
+  --color-lilac-400: #e2d6ec;
+  --color-lilac-on: #e8ddf2;
+  --color-lilac-soft: #d9c9e8;
+  --color-lilac-dim: #c7b4da;
+
+  --color-ink: #2a1238;
+  --color-ink-muted: #5e5468;
+  --color-ink-faint: #6f6478;
+
+  --color-danger: #b3261e;
+
+  --font-sans: var(--font-onest), system-ui, sans-serif;
+  --font-display: var(--font-gabarito), system-ui, sans-serif;
+
+  --shadow-row: 0 1px 3px rgba(74, 31, 115, 0.1);
+  --shadow-dialog: 0 18px 40px rgba(20, 6, 34, 0.35);
+}
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
 
 @layer base {
   html {
@@ -9,26 +64,32 @@
 
   body {
     @apply bg-lilac-50 text-ink antialiased;
-    caret-color: theme("colors.ube.DEFAULT");
+    caret-color: var(--color-ube);
   }
 
   ::selection {
-    background: theme("colors.kamote.light");
-    color: theme("colors.ink.DEFAULT");
+    background: var(--color-kamote-light);
+    color: var(--color-ink);
   }
 
   :focus-visible {
-    outline: 2px solid theme("colors.ube.DEFAULT");
+    outline: 2px solid var(--color-ube);
     outline-offset: 2px;
   }
 
+  /* Tailwind 4 dropped the pointer cursor on buttons; keep it. */
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
   input::placeholder {
-    color: theme("colors.ink.faint");
+    color: var(--color-ink-faint);
   }
 
   * {
     scrollbar-width: thin;
-    scrollbar-color: theme("colors.lilac.300") transparent;
+    scrollbar-color: var(--color-lilac-300) transparent;
   }
 
   *::-webkit-scrollbar {
@@ -37,7 +98,7 @@
   }
 
   *::-webkit-scrollbar-thumb {
-    background: theme("colors.lilac.300");
+    background: var(--color-lilac-300);
     border-radius: 99px;
   }
 

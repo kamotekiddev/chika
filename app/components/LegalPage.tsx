@@ -10,7 +10,7 @@ interface Props {
 
 /** A plain reading page for the privacy policy and terms. */
 const LegalPage = ({ title, updated, children }: Props) => (
-  <div className="min-h-[100dvh] bg-lilac-50 text-ink">
+  <div className="min-h-dvh bg-lilac-50 text-ink">
     <header className="bg-ube px-6 py-8">
       <div className="mx-auto flex w-full max-w-2xl items-center justify-between">
         <Link href="/" aria-label="Chika home">

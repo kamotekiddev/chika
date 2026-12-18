@@ -16,7 +16,7 @@ const UserButton = ({ user }: Props) => {
 
   return (
     <Menu as="div" className="relative">
-      <MenuButton className="flex w-full items-center gap-2.5 rounded-2xl bg-white/[0.07] p-2.5 text-left transition-colors hover:bg-white/[0.12]">
+      <MenuButton className="flex w-full items-center gap-2.5 rounded-2xl bg-white/[0.07] p-2.5 text-left transition-colors hover:bg-white/12">
         <Avatar user={user} size="sm" ringClassName="ring-ube" />
         <span className="min-w-0">
           <span className="block truncate text-sm font-semibold text-white">
@@ -36,7 +36,7 @@ const UserButton = ({ user }: Props) => {
         leaveFrom="opacity-100"
         leaveTo="opacity-0"
       >
-        <MenuItems className="absolute bottom-full left-0 mb-2 w-full rounded-2xl bg-white p-1.5 shadow-dialog focus:outline-none">
+        <MenuItems className="absolute bottom-full left-0 mb-2 w-full rounded-2xl bg-white p-1.5 shadow-dialog focus:outline-hidden">
           <MenuItem>
             {({ focus }) => (
               <button
