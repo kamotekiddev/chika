@@ -5,7 +5,7 @@ import { Fragment, useMemo, useState } from "react";
 import { FiChevronLeft, FiMoreHorizontal, FiTrash2 } from "react-icons/fi";
 import { Conversation } from "@prisma/client";
 import type { PublicUser } from "@/libs/publicUser";
-import { Menu, Transition } from "@headlessui/react";
+import { Transition, Menu, MenuButton, MenuItems, MenuItem } from "@headlessui/react";
 
 import useActiveUserList from "@/hooks/useActiveUserList";
 import useOtherUsers from "@/hooks/useOtherUsers";
@@ -75,7 +75,7 @@ const ChatHeader = ({ conversation }: Props) => {
           )}
         </div>
         <Menu as="div" className="relative">
-          <Menu.Button
+          <MenuButton
             aria-label="Conversation options"
             className="grid h-11 w-11 place-items-center rounded-full bg-lilac-100 text-ube transition-colors hover:bg-lilac-200"
           >
@@ -84,7 +84,7 @@ const ChatHeader = ({ conversation }: Props) => {
               className="h-5 w-5"
               strokeWidth={2.6}
             />
-          </Menu.Button>
+          </MenuButton>
           <Transition
             as={Fragment}
             enter="transition ease-out duration-100"
@@ -94,21 +94,21 @@ const ChatHeader = ({ conversation }: Props) => {
             leaveFrom="opacity-100"
             leaveTo="opacity-0"
           >
-            <Menu.Items className="absolute right-0 z-20 mt-2 w-56 origin-top-right rounded-2xl bg-white p-1.5 shadow-dialog focus:outline-none">
-              <Menu.Item>
-                {({ active }) => (
+            <MenuItems className="absolute right-0 z-20 mt-2 w-56 origin-top-right rounded-2xl bg-white p-1.5 shadow-dialog focus:outline-none">
+              <MenuItem>
+                {({ focus }) => (
                   <button
                     onClick={() => setShowDeleteModal(true)}
                     className={`flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-danger ${
-                      active ? "bg-danger/10" : ""
+                      focus ? "bg-danger/10" : ""
                     }`}
                   >
                     <FiTrash2 aria-hidden="true" className="h-4 w-4" />
                     Delete chat
                   </button>
                 )}
-              </Menu.Item>
-            </Menu.Items>
+              </MenuItem>
+            </MenuItems>
           </Transition>
         </Menu>
       </header>

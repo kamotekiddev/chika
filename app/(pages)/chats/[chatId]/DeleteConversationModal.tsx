@@ -3,7 +3,7 @@
 import axios from "axios";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Dialog } from "@headlessui/react";
+import { DialogTitle, DialogDescription } from "@headlessui/react";
 
 import Modal from "@/components/Modal";
 import FormAlert from "@/components/auth/FormAlert";
@@ -51,13 +51,13 @@ const DeleteConversationModal = ({
   return (
     <Modal isOpen={isOpen} onClose={handleClose} size="small">
       <div className="flex flex-col gap-2.5">
-        <Dialog.Title className="font-display text-2xl font-extrabold tracking-[-0.01em]">
+        <DialogTitle className="font-display text-2xl font-extrabold tracking-[-0.01em]">
           Delete {chatName}?
-        </Dialog.Title>
-        <Dialog.Description className="text-[15px] leading-[1.45] text-ink-muted">
+        </DialogTitle>
+        <DialogDescription className="text-[15px] leading-[1.45] text-ink-muted">
           The chat and all its messages are removed for all {memberCount}{" "}
           members. This can&apos;t be undone.
-        </Dialog.Description>
+        </DialogDescription>
         {error && <FormAlert>{error}</FormAlert>}
         <div className="mt-2.5 flex flex-wrap justify-end gap-2.5">
           <button
