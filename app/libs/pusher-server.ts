@@ -1,12 +1,13 @@
+import "server-only";
 import PusherServer from "pusher";
 
-const cluster = process.env.NEXT_PUBLIC_PUSHER_CLUSTER || "ap1";
+import { PUSHER_CLUSTER } from "./pusherCluster";
 
 export const pusherServer = new PusherServer({
   appId: process.env.PUSHER_APP_ID!,
   key: process.env.NEXT_PUBLIC_PUSHER_KEY!,
   secret: process.env.PUSHER_SECRET!,
-  cluster,
+  cluster: PUSHER_CLUSTER,
   useTLS: true,
 });
 

@@ -1,11 +1,11 @@
 import PusherClient from "pusher-js";
 
-const cluster = process.env.NEXT_PUBLIC_PUSHER_CLUSTER || "ap1";
+import { PUSHER_CLUSTER } from "./pusherCluster";
 
 export const pusherClient = new PusherClient(
   process.env.NEXT_PUBLIC_PUSHER_KEY!,
   {
-    cluster,
+    cluster: PUSHER_CLUSTER,
     channelAuthorization: {
       endpoint: "/api/pusher/auth",
       transport: "ajax",

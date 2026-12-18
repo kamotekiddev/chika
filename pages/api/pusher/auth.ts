@@ -4,7 +4,7 @@ import { getServerSession } from "next-auth";
 import client from "@/libs/prismadb";
 import { parseChannel } from "@/libs/pusher";
 import { pusherServer } from "@/libs/pusher-server";
-import { authOptions } from "@/api/auth/[...nextauth]/route";
+import { authOptions } from "@/libs/authOptions";
 
 const PRESENCE_CHANNEL = "presence-messenger";
 
@@ -23,8 +23,12 @@ export default async function handler(
     return;
   }
 
-  const socketId = req.body.socket_id;
-  const channel: string = req.body.channel_name;
+  const socketId = req.body?.socket_id;
+  const channel = req.body?.channel_name;
+  if (typeof socketId !== "string" || typeof channel !== "string") {
+    res.status(400).end();
+    return;
+  }
 
   if (channel === PRESENCE_CHANNEL) {
     res.send(
