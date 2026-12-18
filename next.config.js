@@ -1,9 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
-    dangerouslyAllowSVG: true,
+    // Profile photos from Google sign-in. Avatars without a photo are
+    // initials drawn in CSS, so no SVG images are served.
     remotePatterns: [
-      { protocol: "https", hostname: "tailwindui.com" },
       { protocol: "https", hostname: "lh3.googleusercontent.com" },
     ],
   },
