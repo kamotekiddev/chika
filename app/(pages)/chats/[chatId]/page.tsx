@@ -7,12 +7,11 @@ import Messages from "./Messages";
 import getCurrentUser from "@/libs/getCurrentUser";
 
 interface Props {
-  params: {
-    chatId: string;
-  };
+  params: Promise<{ chatId: string }>;
 }
 
-const Chat = async ({ params: { chatId } }: Props) => {
+const Chat = async ({ params }: Props) => {
+  const { chatId } = await params;
   const [user, conversation, messages] = await Promise.all([
     getCurrentUser(),
     getConversationById(chatId),

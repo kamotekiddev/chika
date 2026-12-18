@@ -1,10 +1,9 @@
-import { NextApiRequest, NextApiResponse } from "next";
-import { getServerSession } from "next-auth";
+import { NextResponse } from "next/server";
 
 import client from "@/libs/prismadb";
+import getSession from "@/libs/getSession";
 import { parseChannel } from "@/libs/pusher";
 import { pusherServer } from "@/libs/pusher-server";
-import { authOptions } from "@/libs/authOptions";
 
 const PRESENCE_CHANNEL = "presence-messenger";
 
@@ -13,46 +12,32 @@ const PRESENCE_CHANNEL = "presence-messenger";
  * Everyone signed in may join presence; a user channel only by its user;
  * a conversation channel only by the chat's members.
  */
-export default async function handler(
-  req: NextApiRequest,
-  res: NextApiResponse
-) {
-  const session = await getServerSession(req, res, authOptions);
-  if (!session?.user?.email) {
-    res.status(401).end();
-    return;
-  }
+export async function POST(request: Request) {
+  const session = await getSession();
+  if (!session?.user?.email)
+    return new NextResponse(null, { status: 401 });
 
-  const socketId = req.body?.socket_id;
-  const channel = req.body?.channel_name;
-  if (typeof socketId !== "string" || typeof channel !== "string") {
-    res.status(400).end();
-    return;
-  }
+  // pusher-js posts the socket and channel as a urlencoded form.
+  const body = new URLSearchParams(await request.text());
+  const socketId = body.get("socket_id");
+  const channel = body.get("channel_name");
+  if (!socketId || !channel) return new NextResponse(null, { status: 400 });
 
-  if (channel === PRESENCE_CHANNEL) {
-    res.send(
+  if (channel === PRESENCE_CHANNEL)
+    return NextResponse.json(
       pusherServer.authorizeChannel(socketId, channel, {
         user_id: session.user.email,
       })
     );
-    return;
-  }
 
   const target = parseChannel(channel);
-  if (!target) {
-    res.status(403).end();
-    return;
-  }
+  if (!target) return new NextResponse(null, { status: 403 });
 
   const user = await client.user.findUnique({
     where: { email: session.user.email },
     select: { id: true },
   });
-  if (!user) {
-    res.status(403).end();
-    return;
-  }
+  if (!user) return new NextResponse(null, { status: 403 });
 
   const allowed =
     target.kind === "user"
@@ -61,10 +46,7 @@ export default async function handler(
           where: { id: target.id, userIds: { has: user.id } },
           select: { id: true },
         }));
-  if (!allowed) {
-    res.status(403).end();
-    return;
-  }
+  if (!allowed) return new NextResponse(null, { status: 403 });
 
-  res.send(pusherServer.authorizeChannel(socketId, channel));
+  return NextResponse.json(pusherServer.authorizeChannel(socketId, channel));
 }

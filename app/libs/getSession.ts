@@ -1,4 +1,3 @@
-/// <reference types="react/next" />
 import { cache } from "react";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/libs/authOptions";

@@ -6,12 +6,12 @@ import { conversationChannel, userChannel } from "@/libs/pusher";
 import { triggerAll } from "@/libs/pusher-server";
 
 interface Params {
-  params: { conversationId?: string };
+  params: Promise<{ conversationId: string }>;
 }
 
 export async function POST(request: Request, { params }: Params) {
   try {
-    const { conversationId } = params;
+    const { conversationId } = await params;
 
     const currentUser = await getCurrentUser();
 

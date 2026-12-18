@@ -5,12 +5,12 @@ import { triggerAll } from "@/libs/pusher-server";
 import { NextResponse } from "next/server";
 
 interface DeleteParams {
-  params: { conversationId?: string };
+  params: Promise<{ conversationId: string }>;
 }
 
 export async function DELETE(request: Request, { params }: DeleteParams) {
   try {
-    const { conversationId } = params;
+    const { conversationId } = await params;
     const currentUser = await getCurrentUser();
 
     if (!currentUser?.id) {

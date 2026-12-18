@@ -1,4 +1,3 @@
-/// <reference types="react/next" />
 import { cache } from "react";
 import getSession from "./getSession";
 import prisma from "./prismadb";

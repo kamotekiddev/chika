@@ -26,7 +26,7 @@ const Input = ({ label, name, id, error, className, ...props }: Props) => {
         aria-describedby={errorId}
         className={twMerge(
           "h-12 w-full rounded-full border border-lilac-400 bg-white px-[18px] text-[15px] text-ink transition-colors focus:border-2 focus:border-ube focus:px-[17px] focus:ring-0 disabled:opacity-60",
-          error && "border-2 border-danger px-[17px] focus:border-danger",
+          !!error && "border-2 border-danger px-[17px] focus:border-danger",
           className
         )}
         {...props}

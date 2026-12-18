@@ -21,7 +21,6 @@ const ChatLayout = async ({ children }: Props) => {
         initialConversations={conversations}
         currentUserId={currentUser?.id ?? null}
       />
-      {/* @ts-expect-error Server Component */}
       <Sidebar>
         <UserList users={users} />
         {children}
