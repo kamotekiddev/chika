@@ -61,4 +61,4 @@ The schema is in [prisma/schema.prisma](prisma/schema.prisma) and changes go thr
 
 ## Before merging
 
-Run the checklist in [docs/smoke-test.md](docs/smoke-test.md) on the Vercel preview. Its signed-in part needs two test accounts in the Development database.
+Run the checklist in [docs/smoke-test.md](docs/smoke-test.md). CI runs its signed-out part. Run the signed-in part on your machine against the Development database, with two test accounts. Don't use the Vercel preview for it: previews use the Production database, so test accounts made there would land in Production.

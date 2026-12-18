@@ -26,7 +26,7 @@ Changes from the plan:
 
 `npm audit` on the last branch: **0 vulnerabilities**, including dev tools. On the last branch, `/chats`, `/people` and a real chat also render with a local test session against Development (read-only).
 
-Still to do by hand: the signed-in checklist in [smoke-test.md](smoke-test.md) on a preview, and the one-time migration steps in [database-migrations.md](database-migrations.md) for each database.
+Still to do by hand: the signed-in checklist in [smoke-test.md](smoke-test.md), run locally against Development (previews use the Production database), and the one-time migration steps in [database-migrations.md](database-migrations.md) for each database.
 
 ## Where the project stood
 
@@ -83,7 +83,7 @@ Still to do by hand: the signed-in checklist in [smoke-test.md](smoke-test.md) o
 
 ## Proposed tickets
 
-Each ticket is its own branch and PR, verified by CI and the smoke checklist on a Vercel preview before merge. They run in order because almost all of them edit `package.json` and the lockfile.
+Each ticket is its own branch and PR, verified by CI and the smoke checklist (signed-in part run locally against Development) before merge. They run in order because almost all of them edit `package.json` and the lockfile.
 
 | # | Ticket | Blocked by | What it delivers |
 |---|---|---|---|
