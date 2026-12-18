@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Fragment } from "react";
 import { twMerge } from "tailwind-merge";
-import { Menu, Transition } from "@headlessui/react";
+import { Transition, Menu, MenuButton, MenuItems, MenuItem } from "@headlessui/react";
 import { signOut } from "next-auth/react";
 import { FiLogOut } from "react-icons/fi";
 
@@ -58,7 +58,7 @@ const MobileFooter = ({ user }: Props) => {
         </Link>
       ))}
       <Menu as="div" className="relative flex flex-1">
-        <Menu.Button className={twMerge(TAB, "w-full")}>
+        <MenuButton className={twMerge(TAB, "w-full")}>
           <Avatar
             user={user}
             size="xs"
@@ -67,7 +67,7 @@ const MobileFooter = ({ user }: Props) => {
             textClassName="text-[9px]"
           />
           You
-        </Menu.Button>
+        </MenuButton>
         <Transition
           as={Fragment}
           enter="transition ease-out duration-100"
@@ -77,27 +77,27 @@ const MobileFooter = ({ user }: Props) => {
           leaveFrom="opacity-100"
           leaveTo="opacity-0"
         >
-          <Menu.Items className="absolute bottom-full right-0 mb-2 w-56 rounded-2xl bg-white p-1.5 shadow-dialog focus:outline-none">
+          <MenuItems className="absolute bottom-full right-0 mb-2 w-56 rounded-2xl bg-white p-1.5 shadow-dialog focus:outline-none">
             {user && (
               <div className="px-3 py-2">
                 <p className="truncate text-sm font-semibold">{user.name}</p>
                 <p className="truncate text-xs text-ink-muted">{user.email}</p>
               </div>
             )}
-            <Menu.Item>
-              {({ active }) => (
+            <MenuItem>
+              {({ focus }) => (
                 <button
                   onClick={() => signOut({ callbackUrl: "/" })}
                   className={`flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-ink ${
-                    active ? "bg-lilac-100" : ""
+                    focus ? "bg-lilac-100" : ""
                   }`}
                 >
                   <FiLogOut aria-hidden="true" className="h-4 w-4 text-ube" />
                   Sign out
                 </button>
               )}
-            </Menu.Item>
-          </Menu.Items>
+            </MenuItem>
+          </MenuItems>
         </Transition>
       </Menu>
     </nav>

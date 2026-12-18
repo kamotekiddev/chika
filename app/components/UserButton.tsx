@@ -2,7 +2,7 @@
 
 import { Fragment } from "react";
 import { signOut } from "next-auth/react";
-import { Menu, Transition } from "@headlessui/react";
+import { Transition, Menu, MenuButton, MenuItems, MenuItem } from "@headlessui/react";
 import { FiLogOut } from "react-icons/fi";
 import type { PublicUser } from "@/libs/publicUser";
 import Avatar from "./Avatar";
@@ -16,7 +16,7 @@ const UserButton = ({ user }: Props) => {
 
   return (
     <Menu as="div" className="relative">
-      <Menu.Button className="flex w-full items-center gap-2.5 rounded-2xl bg-white/[0.07] p-2.5 text-left transition-colors hover:bg-white/[0.12]">
+      <MenuButton className="flex w-full items-center gap-2.5 rounded-2xl bg-white/[0.07] p-2.5 text-left transition-colors hover:bg-white/[0.12]">
         <Avatar user={user} size="sm" ringClassName="ring-ube" />
         <span className="min-w-0">
           <span className="block truncate text-sm font-semibold text-white">
@@ -26,7 +26,7 @@ const UserButton = ({ user }: Props) => {
             {user.email}
           </span>
         </span>
-      </Menu.Button>
+      </MenuButton>
       <Transition
         as={Fragment}
         enter="transition ease-out duration-100"
@@ -36,21 +36,21 @@ const UserButton = ({ user }: Props) => {
         leaveFrom="opacity-100"
         leaveTo="opacity-0"
       >
-        <Menu.Items className="absolute bottom-full left-0 mb-2 w-full rounded-2xl bg-white p-1.5 shadow-dialog focus:outline-none">
-          <Menu.Item>
-            {({ active }) => (
+        <MenuItems className="absolute bottom-full left-0 mb-2 w-full rounded-2xl bg-white p-1.5 shadow-dialog focus:outline-none">
+          <MenuItem>
+            {({ focus }) => (
               <button
                 onClick={() => signOut({ callbackUrl: "/" })}
                 className={`flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold text-ink ${
-                  active ? "bg-lilac-100" : ""
+                  focus ? "bg-lilac-100" : ""
                 }`}
               >
                 <FiLogOut aria-hidden="true" className="h-4 w-4 text-ube" />
                 Sign out
               </button>
             )}
-          </Menu.Item>
-        </Menu.Items>
+          </MenuItem>
+        </MenuItems>
       </Transition>
     </Menu>
   );

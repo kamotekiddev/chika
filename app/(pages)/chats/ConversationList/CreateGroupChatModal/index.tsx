@@ -2,7 +2,7 @@
 
 import axios from "axios";
 import { FormEvent, useMemo, useState } from "react";
-import { Dialog } from "@headlessui/react";
+import { DialogTitle, DialogDescription } from "@headlessui/react";
 import { FiSearch, FiX } from "react-icons/fi";
 import { twMerge } from "tailwind-merge";
 
@@ -96,12 +96,12 @@ const CreateGroupChatModal = ({ isOpen, onClose, users }: Props) => {
     <Modal isOpen={isOpen} onClose={handleClose}>
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
         <div>
-          <Dialog.Title className="font-display text-[26px] font-extrabold tracking-[-0.02em]">
+          <DialogTitle className="font-display text-[26px] font-extrabold tracking-[-0.02em]">
             New group chat
-          </Dialog.Title>
-          <Dialog.Description className="mt-1 text-sm text-ink-muted">
+          </DialogTitle>
+          <DialogDescription className="mt-1 text-sm text-ink-muted">
             Name it and add at least {MIN_MEMBERS} people.
-          </Dialog.Description>
+          </DialogDescription>
         </div>
 
         <Input
