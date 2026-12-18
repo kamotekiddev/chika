@@ -1,20 +1,17 @@
-import { useEffect, useState } from "react";
-import { Channel, Members } from "pusher-js";
+import { useEffect } from "react";
+import { Members } from "pusher-js";
 import { pusherClient } from "@/libs/pusher";
 
 import useActiveUserList from "./useActiveUserList";
 
+const PRESENCE_CHANNEL = "presence-messenger";
+
+/** Keeps the list of who is online in step with Pusher's presence channel. */
 const useActiveChannel = () => {
   const { set, add, remove } = useActiveUserList();
-  const [activeChannel, setActiveChannel] = useState<Channel | null>(null);
 
   useEffect(() => {
-    let channel = activeChannel;
-
-    if (!channel) {
-      channel = pusherClient.subscribe("presence-messenger");
-      setActiveChannel(channel);
-    }
+    const channel = pusherClient.subscribe(PRESENCE_CHANNEL);
 
     channel.bind("pusher:subscription_succeeded", (members: Members) => {
       const initialMembers: string[] = [];
@@ -33,11 +30,10 @@ const useActiveChannel = () => {
     });
 
     return () => {
-      if (activeChannel) {
-        pusherClient.unsubscribe("presence-messenger");
-      }
+      channel.unbind_all();
+      pusherClient.unsubscribe(PRESENCE_CHANNEL);
     };
-  }, [activeChannel, set, add, remove]);
+  }, [set, add, remove]);
 };
 
 export default useActiveChannel;
