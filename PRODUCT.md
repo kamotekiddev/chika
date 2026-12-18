@@ -8,7 +8,7 @@ web
 
 ## Users
 
-Primary audience: people evaluating the developer's work, such as recruiters, hiring managers and prospective clients. They open a live link, sign in (usually with GitHub or Google), and spend a minute or two clicking through a couple of conversations. Their job is to judge craft and judgement quickly, not to run their social life here.
+Primary audience: people evaluating the developer's work, such as recruiters, hiring managers and prospective clients. They open a live link, sign in (usually with Google), and spend a minute or two clicking through a couple of conversations. Their job is to judge craft and judgement quickly, not to run their social life here.
 
 The app still has to behave like a real chat between friends: the demo shows two or more people messaging in real time, often on a phone.
 
@@ -24,12 +24,12 @@ A chat app with a Filipino home. "Chika" is Filipino slang for chit-chat or catc
 
 - Visitors arrive from a portfolio, CV or message link, usually cold, and often on mobile.
 - The demo is typically two accounts or a seeded group chatting live while the visitor watches.
-- Sign-in: email and password, GitHub OAuth, or Google OAuth (NextAuth).
+- Sign-in: email and password, or Google OAuth (NextAuth).
 
 ## Capabilities and Constraints
 
 Existing features (keep all of them working):
-- Email and password sign-up and sign-in; GitHub and Google sign-in.
+- Email and password sign-up and sign-in; Google sign-in.
 - A conversation list with a last-message preview, time, and read or unread state.
 - One-to-one and group conversations; create a group (name plus members); delete a conversation.
 - Real-time messages, conversation updates and online presence through Pusher; a seen-by list on the last own message.

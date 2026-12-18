@@ -26,7 +26,7 @@ A chat by mealtime. The world lends palette, type and one signature move; layout
 | Danger | `#B3261E` | Errors and "Delete for everyone" |
 | Backdrop | `#3B1A5C` | Behind dialogs, at about 80% opacity |
 
-The pastel avatar tints come from the same family: `#D35F8D`, `#2E8B57`, `#4A1F73`, `#B8501C` and `#E07A35`. Each user gets one, picked from their user id, and it colours their avatar initials and their name above their messages. A profile photo (GitHub, Google), when there is one, replaces the initials.
+The pastel avatar tints come from the same family: `#D35F8D`, `#2E8B57`, `#4A1F73`, `#B8501C` and `#E07A35`. Each user gets one, picked from their user id, and it colours their avatar initials and their name above their messages. A profile photo (Google), when there is one, replaces the initials.
 
 ### Type
 
@@ -75,7 +75,7 @@ Each item links to its artboard on the canvas.
   - Copy: "Walang chika pa" / "No chika yet. Say hi to Jen: your first message starts the conversation."
   - Send is disabled while the message box is empty.
 - [Create account](https://claude.ai/artifact/5DN2xKobVkRvUw9K73hv8p#artboard-MeriendaSignUp)
-  - GitHub and Google first, then email.
+  - Google first, then email.
   - Errors appear under the field they belong to; for example "That email already has an account. Sign in instead".
 - [Sign in](https://claude.ai/artifact/5DN2xKobVkRvUw9K73hv8p#artboard-MeriendaSignIn)
   - Ube top with the wordmark and "Merienda's ready. Ano'ng chika?".

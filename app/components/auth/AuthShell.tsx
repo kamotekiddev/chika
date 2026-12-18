@@ -1,4 +1,5 @@
 import { ReactNode } from "react";
+import Link from "next/link";
 import Logo from "@/components/Logo";
 
 interface Props {
@@ -49,6 +50,15 @@ const AuthShell = ({ tagline, subline, points, children }: Props) => {
       </div>
       <main className="flex flex-1 flex-col items-center rounded-t-[32px] bg-lilac-50 px-6 py-7 lg:justify-center lg:rounded-none lg:px-12">
         <div className="flex w-full max-w-sm flex-col gap-4">{children}</div>
+        <p className="mt-6 text-center text-[13px] text-ink-faint">
+          <Link href="/privacy" className="underline underline-offset-2">
+            Privacy Policy
+          </Link>
+          {" · "}
+          <Link href="/terms" className="underline underline-offset-2">
+            Terms of Service
+          </Link>
+        </p>
       </main>
     </div>
   );

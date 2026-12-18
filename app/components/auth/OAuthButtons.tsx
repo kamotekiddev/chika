@@ -2,18 +2,17 @@
 
 import { useState } from "react";
 import { signIn } from "next-auth/react";
-import { FaGithub, FaGoogle } from "react-icons/fa";
+import { FaGoogle } from "react-icons/fa";
 import { ClipLoader } from "react-spinners";
 
-type Provider = "github" | "google";
+type Provider = "google";
 
 interface Props {
   disabled?: boolean;
   onError?: (message: string) => void;
 }
 
-const PROVIDERS: { id: Provider; label: string; Icon: typeof FaGithub }[] = [
-  { id: "github", label: "GitHub", Icon: FaGithub },
+const PROVIDERS: { id: Provider; label: string; Icon: typeof FaGoogle }[] = [
   { id: "google", label: "Google", Icon: FaGoogle },
 ];
 
