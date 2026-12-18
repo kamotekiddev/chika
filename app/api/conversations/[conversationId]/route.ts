@@ -1,6 +1,7 @@
 import getCurrentUser from "@/libs/getCurrentUser";
 import client from "@/libs/prismadb";
-import { triggerAll, userChannel } from "@/libs/pusher";
+import { userChannel } from "@/libs/pusher";
+import { triggerAll } from "@/libs/pusher-server";
 import { NextResponse } from "next/server";
 
 interface DeleteParams {

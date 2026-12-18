@@ -9,6 +9,7 @@ const onest = Onest({
   subsets: ["latin"],
   variable: "--font-onest",
   display: "swap",
+  adjustFontFallback: false,
 });
 
 const gabarito = Gabarito({
@@ -16,6 +17,7 @@ const gabarito = Gabarito({
   weight: ["600", "700", "800"],
   variable: "--font-gabarito",
   display: "swap",
+  adjustFontFallback: false,
 });
 
 export const metadata = {
