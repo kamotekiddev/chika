@@ -10,7 +10,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "smoke": "bash scripts/smoke-signed-out.sh"
   },
   "dependencies": {
     "@headlessui/react": "^1.7.15",
