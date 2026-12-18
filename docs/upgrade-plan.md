@@ -26,7 +26,7 @@ Changes from the plan:
 
 `npm audit` on the last branch: **0 vulnerabilities**, including dev tools. On the last branch, `/chats`, `/people` and a real chat also render with a local test session against Development (read-only).
 
-Still to do by hand: the signed-in checklist in [smoke-test.md](smoke-test.md), run locally against Development (previews use the Production database), and the one-time migration steps in [database-migrations.md](database-migrations.md) for each database.
+The signed-in checklist in [smoke-test.md](smoke-test.md) passed on 2026-12-18, run locally against Development (previews use the Production database); see its Results table. Still to do by hand: the one-time migration steps in [database-migrations.md](database-migrations.md) for each database.
 
 ## Where the project stood
 
