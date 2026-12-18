@@ -6,8 +6,11 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider          = "postgresql"
+  url               = env("DATABASE_URL")
+  // Scratch database `prisma migrate dev` replays migrations into.
+  // Only migrate dev reads it; other commands work without it.
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
 }
 
 model User {
